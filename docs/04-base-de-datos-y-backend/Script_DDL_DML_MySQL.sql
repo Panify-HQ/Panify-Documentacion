@@ -1,1177 +1,399 @@
-CREATE DATABASE IF NOT EXISTS panify;
+-- ============================================================
+-- PANIFY | SCRIPT GLOBAL DE DATOS DE PRUEBA (CORREGIDO)
+-- Base: panify (MariaDB / MySQL Workbench)
+-- ============================================================
 
+ROLLBACK;
+SET NAMES utf8mb4;
 USE panify;
+START TRANSACTION;
 
-CREATE TABLE
-    IF NOT EXISTS roles (
-        idRol INT NOT NULL AUTO_INCREMENT,
-        nombre VARCHAR(45) NOT NULL,
-        PRIMARY KEY (idRol),
-        UNIQUE (nombre)
-    );
+-- ============================================================
+-- 1. ROLES
+-- Conserva Superadmin intacto y asegura los 4 roles funcionales.
+-- ============================================================
 
-CREATE TABLE
-    IF NOT EXISTS clientes (
-        idCliente INT NOT NULL,
-        tipoCliente ENUM ('Nuevo', 'Frecuente', 'Ocasional') NOT NULL,
-        direccion VARCHAR(150) NOT NULL,
-        PRIMARY KEY (idCliente)
-    );
+INSERT INTO roles (nombre)
+SELECT 'Administrador'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE nombre = 'Administrador');
 
-CREATE TABLE
-    IF NOT EXISTS panaderos (
-        idPanadero INT NOT NULL,
-        estadoActividad ENUM ('En turno', 'Descanso', 'Inactivo') NOT NULL,
-        PRIMARY KEY (idPanadero)
-    );
+INSERT INTO roles (nombre)
+SELECT 'Cliente'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE nombre = 'Cliente');
 
-CREATE TABLE
-    IF NOT EXISTS domiciliarios (
-        idDomiciliario INT NOT NULL,
-        estadoDisponibilidad ENUM ('Libre', 'Ocupado', 'Inactivo') NOT NULL,
-        PRIMARY KEY (idDomiciliario)
-    );
+INSERT INTO roles (nombre)
+SELECT 'Domiciliario'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE nombre = 'Domiciliario');
 
-CREATE TABLE
-    IF NOT EXISTS usuarios (
-        idUsuario INT NOT NULL AUTO_INCREMENT,
-        nombre VARCHAR(45) NOT NULL,
-        apellido VARCHAR(45) NOT NULL,
-        correo VARCHAR(150) NOT NULL,
-        contrasena VARCHAR(255) NOT NULL,
-        telefono VARCHAR(15) NOT NULL,
-        estado ENUM ('Activo', 'Inactivo') NOT NULL,
-        Rol_idRol INT NOT NULL,
-        cliente_idCliente INT NULL,
-        panadero_idPanadero INT NULL,
-        domiciliario_idDomiciliario INT NULL,
-        PRIMARY KEY (idUsuario),
-        UNIQUE (correo),
-        UNIQUE (cliente_idCliente),
-        UNIQUE (panadero_idPanadero),
-        UNIQUE (domiciliario_idDomiciliario),
-        FOREIGN KEY (Rol_idRol) REFERENCES roles (idRol),
-        FOREIGN KEY (cliente_idCliente) REFERENCES clientes (idCliente),
-        FOREIGN KEY (panadero_idPanadero) REFERENCES panaderos (idPanadero),
-        FOREIGN KEY (domiciliario_idDomiciliario) REFERENCES domiciliarios (idDomiciliario)
-    );
+INSERT INTO roles (nombre)
+SELECT 'Panadero'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE nombre = 'Panadero');
 
-CREATE TABLE
-    IF NOT EXISTS productos (
-        idProducto INT NOT NULL AUTO_INCREMENT,
-        nombre VARCHAR(45) NOT NULL,
-        precio DECIMAL(10, 2) NOT NULL,
-        estado ENUM ('Disponible', 'Agotado') NOT NULL,
-        descripcion VARCHAR(100) NULL DEFAULT NULL,
-        PRIMARY KEY (idProducto)
-    );
+SET @rol_administrador := (SELECT idRol FROM roles WHERE nombre = 'Administrador' ORDER BY idRol LIMIT 1);
+SET @rol_cliente       := (SELECT idRol FROM roles WHERE nombre = 'Cliente' ORDER BY idRol LIMIT 1);
+SET @rol_domiciliario  := (SELECT idRol FROM roles WHERE nombre = 'Domiciliario' ORDER BY idRol LIMIT 1);
+SET @rol_panadero      := (SELECT idRol FROM roles WHERE nombre = 'Panadero' ORDER BY idRol LIMIT 1);
 
-CREATE TABLE
-    IF NOT EXISTS movimientos (
-        idMovimiento INT NOT NULL AUTO_INCREMENT,
-        tipoMovimiento ENUM ('Entrada', 'Salida', 'Ajuste') NOT NULL,
-        cantidad INT NOT NULL,
-        fechaHora DATETIME NOT NULL,
-        panadero_idPanadero INT NOT NULL,
-        producto_idProducto INT NOT NULL,
-        PRIMARY KEY (idMovimiento),
-        FOREIGN KEY (panadero_idPanadero) REFERENCES panaderos (idPanadero),
-        FOREIGN KEY (producto_idProducto) REFERENCES productos (idProducto)
-    );
+-- ============================================================
+-- 2. PERFILES ESPECÍFICOS
+-- Reutiliza FK existente si el usuario ya existe; de lo contrario usa MAX(id) + 1.
+-- ============================================================
 
-CREATE TABLE
-    IF NOT EXISTS inventarios (
-        idInventario INT NOT NULL AUTO_INCREMENT,
-        stockMinimo INT NOT NULL,
-        stockActual INT NOT NULL,
-        producto_idProducto INT NOT NULL,
-        PRIMARY KEY (idInventario),
-        UNIQUE (producto_idProducto),
-        FOREIGN KEY (producto_idProducto) REFERENCES productos (idProducto)
-    );
+SET @id_cliente_martin := COALESCE(
+    (SELECT cliente_idCliente FROM usuarios WHERE correo = 'mcrmunoz25@gmail.com' AND cliente_idCliente IS NOT NULL ORDER BY idUsuario LIMIT 1),
+    (SELECT COALESCE(MAX(idCliente), 0) + 1 FROM clientes)
+);
+INSERT INTO clientes (idCliente, tipoCliente, `dirección`)
+SELECT @id_cliente_martin, 'Frecuente', 'Calle 13 # 4-50, Soacha, Cundinamarca'
+WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_martin);
 
-CREATE TABLE
-    IF NOT EXISTS pedidos (
-        idPedido INT NOT NULL AUTO_INCREMENT,
-        fechaHoraCreacion DATETIME NOT NULL,
-        fechaHoraEntregaEstimada DATETIME NOT NULL,
-        estadoPedido ENUM (
-            'Pendiente',
-            'En preparación',
-            'Listo',
-            'En camino',
-            'Entregado',
-            'Cancelado'
-        ) NOT NULL,
-        cliente_idCliente INT NOT NULL,
-        domiciliario_idDomiciliario INT NOT NULL,
-        PRIMARY KEY (idPedido),
-        FOREIGN KEY (cliente_idCliente) REFERENCES clientes (idCliente),
-        FOREIGN KEY (domiciliario_idDomiciliario) REFERENCES domiciliarios (idDomiciliario)
-    );
+SET @id_cliente_kevin := COALESCE(
+    (SELECT cliente_idCliente FROM usuarios WHERE correo = 'julicahvez12@gmail.com' AND cliente_idCliente IS NOT NULL ORDER BY idUsuario LIMIT 1),
+    (SELECT COALESCE(MAX(idCliente), 0) + 1 FROM clientes)
+);
+INSERT INTO clientes (idCliente, tipoCliente, `dirección`)
+SELECT @id_cliente_kevin, 'Nuevo', 'Carrera 7 # 12-34, Soacha, Cundinamarca'
+WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_kevin);
 
-CREATE TABLE
-    IF NOT EXISTS detalle_pedidos (
-        idDetalle_Pedido INT NOT NULL AUTO_INCREMENT,
-        precioFijo DECIMAL(10, 2) NOT NULL,
-        cantidad INT NOT NULL,
-        pedido_idPedido INT NOT NULL,
-        producto_idProducto INT NOT NULL,
-        PRIMARY KEY (idDetalle_Pedido),
-        FOREIGN KEY (pedido_idPedido) REFERENCES pedidos (idPedido),
-        FOREIGN KEY (producto_idProducto) REFERENCES productos (idProducto)
-    );
+SET @id_panadero_jeison := COALESCE(
+    (SELECT panadero_idPanadero FROM usuarios WHERE correo = 'diazacostajeison@gmail.com' AND panadero_idPanadero IS NOT NULL ORDER BY idUsuario LIMIT 1),
+    (SELECT COALESCE(MAX(idPanadero), 0) + 1 FROM panaderos)
+);
+INSERT INTO panaderos (idPanadero, estadoActividad)
+SELECT @id_panadero_jeison, 'En Turno'
+WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_jeison);
 
-CREATE TABLE
-    IF NOT EXISTS recibos (
-        idRecibo INT NOT NULL AUTO_INCREMENT,
-        totalPagar DECIMAL(10, 2) NOT NULL,
-        fechaEmision DATETIME NOT NULL,
-        pedido_idPedido INT NOT NULL,
-        PRIMARY KEY (idRecibo),
-        UNIQUE (pedido_idPedido),
-        FOREIGN KEY (pedido_idPedido) REFERENCES pedidos (idPedido)
-    );
+SET @id_domiciliario_brayan := COALESCE(
+    (SELECT domiciliario_idDomiciliario FROM usuarios WHERE correo = 'sneydermunos0@gmail.com' AND domiciliario_idDomiciliario IS NOT NULL ORDER BY idUsuario LIMIT 1),
+    (SELECT COALESCE(MAX(idDomiciliario), 0) + 1 FROM domiciliarios)
+);
+INSERT INTO domiciliarios (idDomiciliario, estadoDisponibilidad)
+SELECT @id_domiciliario_brayan, 'Libre'
+WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_brayan);
 
-CREATE TABLE
-    IF NOT EXISTS rutasEntrega (
-        idRutasEntrega INT NOT NULL AUTO_INCREMENT,
-        estadoRuta ENUM (
-            'Pendiente',
-            'En Curso',
-            'Completada',
-            'Cancelada'
-        ) NOT NULL,
-        urlRutaGoogle VARCHAR(500) NOT NULL,
-        domiciliarios_idDomiciliario INT NOT NULL,
-        PRIMARY KEY (idRutasEntrega),
-        FOREIGN KEY (domiciliarios_idDomiciliario) REFERENCES domiciliarios (idDomiciliario)
-    );
+-- ============================================================
+-- 3. USUARIOS REALES SOLICITADOS
+-- Perfiles opcionales no correspondientes quedan en NULL.
+-- ============================================================
 
-CREATE TABLE
-    IF NOT EXISTS rutasParada (
-        idRutasParada INT NOT NULL AUTO_INCREMENT,
-        rutasEntrega_idRutasEntrega INT NOT NULL,
-        pedidos_idPedido INT NOT NULL,
-        ordenEntrega INT NOT NULL,
-        estadoParada ENUM ('Pendiente', 'Entregado', 'Fallido') NOT NULL DEFAULT 'Pendiente',
-        PRIMARY KEY (idRutasParada),
-        FOREIGN KEY (rutasEntrega_idRutasEntrega) REFERENCES rutasEntrega (idRutasEntrega),
-        FOREIGN KEY (pedidos_idPedido) REFERENCES pedidos (idPedido)
-    );
+INSERT INTO usuarios (
+    nombre, apellido, correo, contrasena, telefono, estado,
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+)
+SELECT
+    'Martin', 'Cruz Muñoz', 'mcrmunoz25@gmail.com',
+    '$argon2id$...', /* COMPLETAR HASH ARGON2ID MARTIN */
+    '3000000001', /* COMPLETAR TELEFONO */
+    'Activo', /* VERIFICAR ENUM EN USUARIOS.ESTADO */
+    @rol_cliente, @id_cliente_martin, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'mcrmunoz25@gmail.com');
 
--- 1. Insertar Roles (Exactamente 3 roles en el orden solicitado)
-INSERT INTO
-    roles (nombre)
-VALUES
-    ('Cliente'),
-    ('Domiciliario'),
-    ('Panadero');
+INSERT INTO usuarios (
+    nombre, apellido, correo, contrasena, telefono, estado,
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+)
+SELECT
+    'Brayan Sneyder', 'Devia Muñoz', 'sneydermunos0@gmail.com',
+    '$argon2id$...', /* COMPLETAR HASH ARGON2ID BRAYAN */
+    '3000000002', /* COMPLETAR TELEFONO */
+    'Activo',
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_brayan
+WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'sneydermunos0@gmail.com');
 
--- 2. Insertar Clientes (10 clientes con su ID explícito)
-INSERT INTO
-    clientes (idCliente, tipoCliente, direccion)
-VALUES
-    (1, 'Nuevo', 'Calle 13 # 4-50, Soacha'),
-    (2, 'Frecuente', 'Cra 7 # 12-34, Soacha'),
-    (3, 'Ocasional', 'Calle 22 # 9-10, Soacha'),
-    (4, 'Nuevo', 'Cra 4 # 15-20, Soacha'),
-    (5, 'Frecuente', 'Calle 10 # 5-60, Soacha'),
-    (6, 'Ocasional', 'Cra 8 # 11-11, Soacha'),
-    (7, 'Nuevo', 'Calle 1 # 2-3, Soacha'),
-    (8, 'Frecuente', 'Cra 9 # 14-22, Soacha'),
-    (9, 'Ocasional', 'Calle 5 # 7-8, Soacha'),
-    (10, 'Nuevo', 'Cra 3 # 1-15, Soacha');
+INSERT INTO usuarios (
+    nombre, apellido, correo, contrasena, telefono, estado,
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+)
+SELECT
+    'Jeison Alejandro', 'Díaz Acosta', 'diazacostajeison@gmail.com',
+    '$argon2id$...', /* COMPLETAR HASH ARGON2ID JEISON */
+    '3000000003', /* COMPLETAR TELEFONO */
+    'Activo',
+    @rol_panadero, NULL, @id_panadero_jeison, NULL
+WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'diazacostajeison@gmail.com');
 
--- 3. Insertar Panaderos (Exactamente 1 panadero con su ID explícito)
-INSERT INTO
-    panaderos (idPanadero, estadoActividad)
-VALUES
-    (1, 'En turno');
+INSERT INTO usuarios (
+    nombre, apellido, correo, contrasena, telefono, estado,
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+)
+SELECT
+    'Brandon Duvan', 'Guevara Rodriguez', 'brandonduv007@gmail.com',
+    '$argon2id$...', /* COMPLETAR HASH ARGON2ID BRANDON */
+    '3000000004', /* COMPLETAR TELEFONO */
+    'Activo',
+    @rol_administrador, NULL, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'brandonduv007@gmail.com');
 
--- 4. Insertar Domiciliarios (Máximo 3 domiciliarios con su ID explícito)
-INSERT INTO
-    domiciliarios (idDomiciliario, estadoDisponibilidad)
-VALUES
-    (1, 'Libre'),
-    (2, 'Ocupado'),
-    (3, 'Inactivo');
+INSERT INTO usuarios (
+    nombre, apellido, correo, contrasena, telefono, estado,
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+)
+SELECT
+    'Kevin Julian', 'Gonzalez Chavez', 'julicahvez12@gmail.com',
+    '$argon2id$...', /* COMPLETAR HASH ARGON2ID KEVIN */
+    '3000000005', /* COMPLETAR TELEFONO */
+    'Activo',
+    @rol_cliente, @id_cliente_kevin, NULL, NULL
+WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'julicahvez12@gmail.com');
 
--- 5. Insertar Usuarios (14 en total)
-INSERT INTO
-    usuarios (
-        nombre,
-        apellido,
-        correo,
-        contrasena,
-        telefono,
-        estado,
-        Rol_idRol,
-        cliente_idCliente,
-        panadero_idPanadero,
-        domiciliario_idDomiciliario
-    )
-VALUES
-    -- 10 Clientes (Rol 1)
-    (
-        'Ana',
-        'Gomez',
-        'ana@mail.com',
-        'hash123',
-        '3001234560',
-        'Activo',
-        1,
-        1,
-        NULL,
-        NULL
-    ),
-    (
-        'Luis',
-        'Perez',
-        'luis@mail.com',
-        'hash123',
-        '3001234561',
-        'Activo',
-        1,
-        2,
-        NULL,
-        NULL
-    ),
-    (
-        'Carlos',
-        'Ruiz',
-        'carlos@mail.com',
-        'hash123',
-        '3001234562',
-        'Inactivo',
-        1,
-        3,
-        NULL,
-        NULL
-    ),
-    (
-        'Laura',
-        'Mora',
-        'laura@mail.com',
-        'hash123',
-        '3001234563',
-        'Activo',
-        1,
-        4,
-        NULL,
-        NULL
-    ),
-    (
-        'Juan',
-        'Cruz',
-        'juan@mail.com',
-        'hash123',
-        '3001234564',
-        'Activo',
-        1,
-        5,
-        NULL,
-        NULL
-    ),
-    (
-        'Sofia',
-        'Rios',
-        'sofia@mail.com',
-        'hash123',
-        '3001234565',
-        'Activo',
-        1,
-        6,
-        NULL,
-        NULL
-    ),
-    (
-        'Marta',
-        'Velez',
-        'marta@mail.com',
-        'hash123',
-        '3001234566',
-        'Activo',
-        1,
-        7,
-        NULL,
-        NULL
-    ),
-    (
-        'Andres',
-        'Bulla',
-        'andres@mail.com',
-        'hash123',
-        '3001234567',
-        'Activo',
-        1,
-        8,
-        NULL,
-        NULL
-    ),
-    (
-        'Diana',
-        'Rojas',
-        'diana@mail.com',
-        'hash123',
-        '3001234568',
-        'Activo',
-        1,
-        9,
-        NULL,
-        NULL
-    ),
-    (
-        'Camilo',
-        'Ortiz',
-        'camilo@mail.com',
-        'hash123',
-        '3001234569',
-        'Activo',
-        1,
-        10,
-        NULL,
-        NULL
-    ),
-    -- 3 Domiciliarios (Rol 2)
-    (
-        'Pedro',
-        'Diaz',
-        'pedro@mail.com',
-        'hash123',
-        '3001234570',
-        'Activo',
-        2,
-        NULL,
-        NULL,
-        1
-    ),
-    (
-        'Jorge',
-        'Vega',
-        'jorge@mail.com',
-        'hash123',
-        '3001234571',
-        'Inactivo',
-        2,
-        NULL,
-        NULL,
-        2
-    ),
-    (
-        'Mateo',
-        'Gil',
-        'mateo@mail.com',
-        'hash123',
-        '3001234572',
-        'Activo',
-        2,
-        NULL,
-        NULL,
-        3
-    ),
-    -- 1 Panadero (Rol 3)
-    (
-        'Diego',
-        'Luna',
-        'diego@mail.com',
-        'hash123',
-        '3001234573',
-        'Activo',
-        3,
-        NULL,
-        1,
-        NULL
-    );
+-- ============================================================
+-- 4. PRODUCTOS
+-- Asegura los 10 productos esperados en la validación consultando por nombre.
+-- ============================================================
 
--- 6. Insertar Productos 
-INSERT INTO
-    productos (nombre, precio, estado, descripcion)
-VALUES
-    (
-        'Pan Aliñado',
-        1500.00,
-        'Disponible',
-        'Paquete de 5 unidades'
-    ),
-    (
-        'Pan Rollo',
-        1500.00,
-        'Disponible',
-        'Paquete de 5 unidades'
-    ),
-    (
-        'Roscon',
-        1500.00,
-        'Agotado',
-        'Paquete de 5 unidades rellenos de bocadillo o arequipe'
-    ),
-    (
-        'Pan de Queso',
-        3000.00,
-        'Disponible',
-        'Unidad grande tradicional'
-    ),
-    (
-        'Pan Baguette',
-        2000.00,
-        'Disponible',
-        'Pan alargado y crujiente'
-    ),
-    (
-        'Pan Galleta',
-        2000.00,
-        'Agotado',
-        'Pan tradicional con costra crujiente horneadas'
-    ),
-    (
-        'Pan Mani',
-        2500.00,
-        'Disponible',
-        'Pan con cubierta crujiente de maní'
-    ),
-    (
-        'Pan Campesino',
-        2500.00,
-        'Disponible',
-        'Cubierto con harina por encima'
-    ),
-    (
-        'Lenguas',
-        1500.00,
-        'Disponible',
-        'Paquete de 5 unidades'
-    ),
-    (
-        'Pan Hojaldre',
-        1500.00,
-        'Agotado',
-        'Paquete de 5 unidades'
-    );
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan Aliñado', 1500.00, 'Disponible' /* COMPLETAR PRECIO Y ESTADO REALES */
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Aliñado');
 
--- 7. Insertar Movimientos de Inventario (Originales + 20 nuevos variados)
-INSERT INTO
-    movimientos (
-        tipoMovimiento,
-        cantidad,
-        fechaHora,
-        panadero_idPanadero,
-        producto_idProducto
-    )
-VALUES
-    -- 10 Originales
-    ('Entrada', 50, '2026-09-17 06:00:00', 1, 1),
-    ('Salida', 10, '2026-09-17 07:30:00', 1, 1),
-    ('Entrada', 30, '2026-09-17 06:15:00', 1, 2),
-    ('Ajuste', 2, '2026-09-17 08:00:00', 1, 3),
-    ('Entrada', 40, '2026-09-17 06:30:00', 1, 4),
-    ('Salida', 5, '2026-09-17 09:00:00', 1, 4),
-    ('Entrada', 20, '2026-09-17 07:00:00', 1, 5),
-    ('Salida', 20, '2026-09-17 10:00:00', 1, 3),
-    ('Entrada', 15, '2026-09-17 07:15:00', 1, 8),
-    ('Ajuste', 1, '2026-09-17 11:00:00', 1, 5),
-    -- 20 Nuevos (Agosto - Octubre)
-    ('Entrada', 100, '2026-08-01 05:30:00', 1, 1),
-    ('Entrada', 80, '2026-08-02 06:00:00', 1, 2),
-    ('Salida', 25, '2026-08-05 10:15:00', 1, 1),
-    ('Ajuste', 5, '2026-08-10 12:00:00', 1, 4),
-    ('Entrada', 60, '2026-08-15 05:45:00', 1, 5),
-    ('Salida', 15, '2026-08-18 16:20:00', 1, 5),
-    ('Entrada', 50, '2026-08-25 06:10:00', 1, 7),
-    ('Salida', 20, '2026-08-28 09:30:00', 1, 7),
-    ('Entrada', 40, '2026-09-02 06:00:00', 1, 9),
-    ('Ajuste', 3, '2026-09-05 14:00:00', 1, 9),
-    ('Entrada', 70, '2026-09-10 05:50:00', 1, 10),
-    ('Salida', 30, '2026-09-14 11:15:00', 1, 10),
-    ('Entrada', 90, '2026-09-20 06:30:00', 1, 4),
-    ('Salida', 40, '2026-09-25 15:45:00', 1, 4),
-    ('Entrada', 65, '2026-10-01 06:00:00', 1, 3),
-    ('Ajuste', 4, '2026-10-05 08:30:00', 1, 2),
-    ('Entrada', 55, '2026-10-10 05:40:00', 1, 6),
-    ('Salida', 10, '2026-10-15 13:20:00', 1, 6),
-    ('Entrada', 45, '2026-10-20 06:15:00', 1, 8),
-    ('Salida', 22, '2026-10-25 17:00:00', 1, 8);
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan Rollo', 1500.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Rollo');
 
--- 8. Insertar Inventarios (No se agregan más para mantener la consistencia de 1 registro por producto)
-INSERT INTO
-    inventarios (stockMinimo, stockActual, producto_idProducto)
-VALUES
-    (10, 40, 1),
-    (15, 30, 2),
-    (5, 0, 3),
-    (10, 35, 4),
-    (5, 19, 5),
-    (10, 0, 6),
-    (20, 15, 7),
-    (5, 15, 8),
-    (2, 5, 9),
-    (5, 0, 10);
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Roscon', 2000.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Roscon');
 
--- 9. Insertar Pedidos (10 Originales + 20 nuevos con fechas variadas)
-INSERT INTO
-    pedidos (
-        fechaHoraCreacion,
-        fechaHoraEntregaEstimada,
-        estadoPedido,
-        cliente_idCliente,
-        domiciliario_idDomiciliario
-    )
-VALUES
-    -- 10 Originales
-    (
-        '2026-09-17 08:00:00',
-        '2026-09-17 08:30:00',
-        'Entregado',
-        1,
-        1
-    ),
-    (
-        '2026-09-17 09:00:00',
-        '2026-09-17 09:45:00',
-        'Entregado',
-        2,
-        2
-    ),
-    (
-        '2026-09-17 10:00:00',
-        '2026-09-17 10:30:00',
-        'Cancelado',
-        3,
-        3
-    ),
-    (
-        '2026-09-17 11:30:00',
-        '2026-09-17 12:00:00',
-        'En camino',
-        4,
-        1
-    ),
-    (
-        '2026-09-17 12:00:00',
-        '2026-09-17 12:45:00',
-        'Listo',
-        5,
-        2
-    ),
-    (
-        '2026-09-17 13:00:00',
-        '2026-09-17 13:30:00',
-        'En preparación',
-        1,
-        3
-    ),
-    (
-        '2026-09-17 14:00:00',
-        '2026-09-17 14:40:00',
-        'Pendiente',
-        2,
-        1
-    ),
-    (
-        '2026-09-17 14:15:00',
-        '2026-09-17 15:00:00',
-        'Pendiente',
-        6,
-        2
-    ),
-    (
-        '2026-09-17 15:00:00',
-        '2026-09-17 15:30:00',
-        'En camino',
-        7,
-        3
-    ),
-    (
-        '2026-09-17 15:30:00',
-        '2026-09-17 16:15:00',
-        'Listo',
-        8,
-        1
-    ),
-    -- 20 Nuevos (Variedad desde Agosto hasta Octubre)
-    (
-        '2026-08-05 08:30:00',
-        '2026-08-05 09:15:00',
-        'Entregado',
-        2,
-        1
-    ),
-    (
-        '2026-08-12 14:00:00',
-        '2026-08-12 14:45:00',
-        'Entregado',
-        5,
-        2
-    ),
-    (
-        '2026-08-18 09:15:00',
-        '2026-08-18 10:00:00',
-        'Cancelado',
-        8,
-        3
-    ),
-    (
-        '2026-08-25 18:45:00',
-        '2026-08-25 19:30:00',
-        'Entregado',
-        9,
-        1
-    ),
-    (
-        '2026-09-02 07:30:00',
-        '2026-09-02 08:00:00',
-        'Entregado',
-        3,
-        2
-    ),
-    (
-        '2026-09-05 11:20:00',
-        '2026-09-05 12:00:00',
-        'Entregado',
-        1,
-        3
-    ),
-    (
-        '2026-09-10 16:10:00',
-        '2026-09-10 16:50:00',
-        'Entregado',
-        7,
-        1
-    ),
-    (
-        '2026-09-14 19:00:00',
-        '2026-09-14 19:40:00',
-        'Cancelado',
-        10,
-        2
-    ),
-    (
-        '2026-09-20 10:05:00',
-        '2026-09-20 10:50:00',
-        'Entregado',
-        6,
-        3
-    ),
-    (
-        '2026-09-25 13:40:00',
-        '2026-09-25 14:15:00',
-        'Entregado',
-        4,
-        1
-    ),
-    (
-        '2026-09-28 08:50:00',
-        '2026-09-28 09:30:00',
-        'Entregado',
-        2,
-        2
-    ),
-    (
-        '2026-10-01 15:30:00',
-        '2026-10-01 16:15:00',
-        'Entregado',
-        5,
-        3
-    ),
-    (
-        '2026-10-05 12:15:00',
-        '2026-10-05 13:00:00',
-        'Entregado',
-        8,
-        1
-    ),
-    (
-        '2026-10-10 09:45:00',
-        '2026-10-10 10:30:00',
-        'Entregado',
-        9,
-        2
-    ),
-    (
-        '2026-10-12 17:20:00',
-        '2026-10-12 18:00:00',
-        'Entregado',
-        1,
-        3
-    ),
-    (
-        '2026-10-15 14:10:00',
-        '2026-10-15 14:50:00',
-        'Cancelado',
-        3,
-        1
-    ),
-    (
-        '2026-10-18 10:30:00',
-        '2026-10-18 11:15:00',
-        'Entregado',
-        7,
-        2
-    ),
-    (
-        '2026-10-20 11:00:00',
-        '2026-10-20 11:45:00',
-        'Entregado',
-        10,
-        3
-    ),
-    (
-        '2026-10-22 16:45:00',
-        '2026-10-22 17:30:00',
-        'Entregado',
-        4,
-        1
-    ),
-    (
-        '2026-10-25 08:00:00',
-        '2026-10-25 08:45:00',
-        'Entregado',
-        6,
-        2
-    );
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan de Queso', 2000.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan de Queso');
 
--- 10. Insertar Detalles de Pedidos (10 Originales + 20 Nuevos)
-INSERT INTO
-    detalle_pedidos (
-        precioFijo,
-        cantidad,
-        pedido_idPedido,
-        producto_idProducto
-    )
-VALUES
-    -- 10 Originales
-    (2500.00, 4, 1, 1),
-    (1500.00, 2, 2, 2),
-    (3500.00, 1, 3, 5),
-    (2000.00, 5, 4, 4),
-    (3200.00, 2, 5, 8),
-    (1800.00, 10, 6, 7),
-    (25000.00, 1, 7, 9),
-    (2500.00, 2, 8, 1),
-    (1500.00, 5, 9, 2),
-    (2000.00, 3, 10, 4),
-    -- 20 Nuevos (Asociados a los pedidos 11 al 30)
-    (1500.00, 3, 11, 1),
-    (3000.00, 2, 12, 4),
-    (2000.00, 4, 13, 5),
-    (1500.00, 5, 14, 2),
-    (2500.00, 2, 15, 7),
-    (2500.00, 3, 16, 8),
-    (1500.00, 6, 17, 9),
-    (1500.00, 2, 18, 1),
-    (3000.00, 1, 19, 4),
-    (2000.00, 2, 20, 5),
-    (1500.00, 4, 21, 2),
-    (2500.00, 3, 22, 7),
-    (1500.00, 5, 23, 9),
-    (2500.00, 2, 24, 8),
-    (1500.00, 3, 25, 1),
-    (3000.00, 2, 26, 4),
-    (2000.00, 3, 27, 5),
-    (1500.00, 4, 28, 2),
-    (2500.00, 2, 29, 7),
-    (1500.00, 5, 30, 9);
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan Baguette', 3000.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Baguette');
 
--- 11. Insertar Recibos (10 Originales + 20 Nuevos correspondientes a sus pedidos)
-INSERT INTO
-    recibos (totalPagar, fechaEmision, pedido_idPedido)
-VALUES
-    -- 10 Originales
-    (10000.00, '2026-09-17 08:35:00', 1),
-    (3000.00, '2026-09-17 09:50:00', 2),
-    (3500.00, '2026-09-17 10:30:00', 3),
-    (10000.00, '2026-09-17 12:00:00', 4),
-    (6400.00, '2026-09-17 12:45:00', 5),
-    (18000.00, '2026-09-17 13:30:00', 6),
-    (25000.00, '2026-09-17 14:40:00', 7),
-    (5000.00, '2026-09-17 15:00:00', 8),
-    (7500.00, '2026-09-17 15:30:00', 9),
-    (6000.00, '2026-09-17 16:15:00', 10),
-    -- 20 Nuevos (Precios calculados base al detalle: precioFijo * cantidad)
-    (4500.00, '2026-08-05 08:35:00', 11),
-    (6000.00, '2026-08-12 14:10:00', 12),
-    (8000.00, '2026-08-18 09:20:00', 13),
-    (7500.00, '2026-08-25 18:50:00', 14),
-    (5000.00, '2026-09-02 07:40:00', 15),
-    (7500.00, '2026-09-05 11:30:00', 16),
-    (9000.00, '2026-09-10 16:20:00', 17),
-    (3000.00, '2026-09-14 19:10:00', 18),
-    (3000.00, '2026-09-20 10:15:00', 19),
-    (4000.00, '2026-09-25 13:50:00', 20),
-    (6000.00, '2026-09-28 09:00:00', 21),
-    (7500.00, '2026-10-01 15:40:00', 22),
-    (7500.00, '2026-10-05 12:25:00', 23),
-    (5000.00, '2026-10-10 09:55:00', 24),
-    (4500.00, '2026-10-12 17:30:00', 25),
-    (6000.00, '2026-10-15 14:15:00', 26),
-    (6000.00, '2026-10-18 10:40:00', 27),
-    (6000.00, '2026-10-20 11:10:00', 28),
-    (5000.00, '2026-10-22 16:55:00', 29),
-    (7500.00, '2026-10-25 08:10:00', 30);
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan Galleta', 1500.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Galleta');
 
--- 12. Insertar Rutas de Entrega (10 Originales + 20 Nuevas)
-INSERT INTO
-    rutasEntrega (
-        estadoRuta,
-        urlRutaGoogle,
-        domiciliarios_idDomiciliario
-    )
-VALUES
-    -- 10 Originales
-    ('Completada', 'https://maps.google.com/ruta1', 1),
-    ('Completada', 'https://maps.google.com/ruta2', 2),
-    ('Cancelada', 'https://maps.google.com/ruta3', 3),
-    ('En Curso', 'https://maps.google.com/ruta4', 1),
-    ('En Curso', 'https://maps.google.com/ruta5', 2),
-    ('Pendiente', 'https://maps.google.com/ruta6', 3),
-    ('Pendiente', 'https://maps.google.com/ruta7', 1),
-    ('Pendiente', 'https://maps.google.com/ruta8', 2),
-    ('Completada', 'https://maps.google.com/ruta9', 3),
-    ('Pendiente', 'https://maps.google.com/ruta10', 1),
-    -- 20 Nuevas (Mayoría 'Completada' o 'Cancelada' por ser fechas pasadas)
-    ('Completada', 'https://maps.google.com/ruta11', 1),
-    ('Completada', 'https://maps.google.com/ruta12', 2),
-    ('Cancelada', 'https://maps.google.com/ruta13', 3),
-    ('Completada', 'https://maps.google.com/ruta14', 1),
-    ('Completada', 'https://maps.google.com/ruta15', 2),
-    ('Completada', 'https://maps.google.com/ruta16', 3),
-    ('Completada', 'https://maps.google.com/ruta17', 1),
-    ('Cancelada', 'https://maps.google.com/ruta18', 2),
-    ('Completada', 'https://maps.google.com/ruta19', 3),
-    ('Completada', 'https://maps.google.com/ruta20', 1),
-    ('Completada', 'https://maps.google.com/ruta21', 2),
-    ('Completada', 'https://maps.google.com/ruta22', 3),
-    ('Completada', 'https://maps.google.com/ruta23', 1),
-    ('Completada', 'https://maps.google.com/ruta24', 2),
-    ('Completada', 'https://maps.google.com/ruta25', 3),
-    ('Cancelada', 'https://maps.google.com/ruta26', 1),
-    ('Completada', 'https://maps.google.com/ruta27', 2),
-    ('Completada', 'https://maps.google.com/ruta28', 3),
-    ('Completada', 'https://maps.google.com/ruta29', 1),
-    ('Completada', 'https://maps.google.com/ruta30', 2);
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan Mani', 1800.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Mani');
 
--- 13. Insertar Paradas de Ruta (10 Originales + 20 Nuevas)
-INSERT INTO
-    rutasParada (
-        rutasEntrega_idRutasEntrega,
-        pedidos_idPedido,
-        ordenEntrega,
-        estadoParada
-    )
-VALUES
-    -- 10 Originales
-    (1, 1, 1, 'Entregado'),
-    (2, 2, 1, 'Entregado'),
-    (3, 3, 1, 'Fallido'),
-    (4, 4, 1, 'Pendiente'),
-    (5, 5, 1, 'Pendiente'),
-    (6, 6, 1, 'Pendiente'),
-    (7, 7, 1, 'Pendiente'),
-    (8, 8, 1, 'Pendiente'),
-    (4, 9, 2, 'Pendiente'),
-    (5, 10, 2, 'Pendiente'),
-    -- 20 Nuevas (Mapeando rutas 11-30 con pedidos 11-30 respectivamente)
-    (11, 11, 1, 'Entregado'),
-    (12, 12, 1, 'Entregado'),
-    (13, 13, 1, 'Fallido'),
-    (14, 14, 1, 'Entregado'),
-    (15, 15, 1, 'Entregado'),
-    (16, 16, 1, 'Entregado'),
-    (17, 17, 1, 'Entregado'),
-    (18, 18, 1, 'Fallido'),
-    (19, 19, 1, 'Entregado'),
-    (20, 20, 1, 'Entregado'),
-    (21, 21, 1, 'Entregado'),
-    (22, 22, 1, 'Entregado'),
-    (23, 23, 1, 'Entregado'),
-    (24, 24, 1, 'Entregado'),
-    (25, 25, 1, 'Entregado'),
-    (26, 26, 1, 'Fallido'),
-    (27, 27, 1, 'Entregado'),
-    (28, 28, 1, 'Entregado'),
-    (29, 29, 1, 'Entregado'),
-    (30, 30, 1, 'Entregado');
-    
--- OPERATIONS
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan Campesino', 3500.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Campesino');
 
-DELIMITER //
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Lenguas', 1500.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Lenguas');
 
-CREATE PROCEDURE `Asignadomiciliario`(
-    IN p_idPedido INT, 
-    IN p_idDomiciliario INT
-) 
-BEGIN 
-    UPDATE pedidos 
-    SET domiciliario_idDomiciliario = p_idDomiciliario 
-    WHERE idPedido = p_idPedido; 
-    
-    UPDATE domiciliarios 
-    SET estadoDisponibilidad = 'Ocupado' 
-    WHERE idDomiciliario = p_idDomiciliario; 
-END //
+INSERT INTO productos (nombre, precio, estado)
+SELECT 'Pan Hojaldre', 2500.00, 'Disponible'
+WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Hojaldre');
 
-CREATE PROCEDURE `RutaDeEntrega`(
-    IN p_idDomiciliario INT, 
-    IN p_urlRutaGoogle VARCHAR(500), 
-    IN p_idPedido INT
-) 
-BEGIN 
-    INSERT INTO rutasEntrega(
-        estadoRuta, 
-        urlRutaGoogle, 
-        domiciliarios_idDomiciliario
-    ) 
-    VALUES(
-        'Pendiente', 
-        p_urlRutaGoogle, 
-        p_idDomiciliario
-    ); 
-    
-    UPDATE pedidos 
-    SET domiciliario_idDomiciliario = p_idDomiciliario 
-    WHERE idPedido = p_idPedido; 
-END //
+-- ============================================================
+-- 5. INVENTARIOS
+-- Enlaza cada producto real por nombre (evitando IDs hardcodeados).
+-- ============================================================
 
-CREATE PROCEDURE `ActualizarPedido`(
-    IN pedidoID INT, 
-    IN nuevoEstado INT
-) 
-BEGIN 
-    UPDATE pedidos 
-    SET estadoPedido = CASE nuevoEstado 
-        WHEN 1 THEN 'Pendiente' 
-        WHEN 2 THEN 'En preparación' 
-        WHEN 3 THEN 'Listo' 
-        WHEN 4 THEN 'En camino' 
-        WHEN 5 THEN 'Entregado' 
-        WHEN 6 THEN 'Cancelado' 
-        ELSE estadoPedido 
-    END 
-    WHERE idPedido = pedidoID;
-END //
+INSERT INTO inventarios (stockMinimo, stockActual, producto_idProducto)
+SELECT 10, 50, p.idProducto
+FROM productos p
+WHERE p.nombre IN (
+    'Pan Aliñado', 'Pan Rollo', 'Roscon', 'Pan de Queso', 'Pan Baguette',
+    'Pan Galleta', 'Pan Mani', 'Pan Campesino', 'Lenguas', 'Pan Hojaldre'
+)
+  AND p.idProducto = (SELECT MIN(p2.idProducto) FROM productos p2 WHERE p2.nombre = p.nombre)
+  AND NOT EXISTS (
+      SELECT 1 FROM inventarios i WHERE i.producto_idProducto = p.idProducto
+  );
 
-CREATE PROCEDURE `Historial`(
-    IN clienteID INT
-) 
-BEGIN 
-    SELECT 
-        u.nombre, 
-        u.apellido, 
-        p.idPedido, 
-        p.fechaHoraCreacion, 
-        p.estadoPedido, 
-        IFNULL(r.totalPagar, 0) AS totalFacturado, 
-        r.fechaEmision 
-    FROM clientes c 
-    INNER JOIN usuarios u ON u.cliente_idCliente = c.idCliente 
-    INNER JOIN pedidos p ON p.cliente_idCliente = c.idCliente 
-    LEFT JOIN recibos r ON r.pedido_idPedido = p.idPedido 
-    WHERE c.idCliente = clienteID; 
-END //
+-- ============================================================
+-- 6. MOVIMIENTOS
+-- Resuelve panadero e idProducto reales antes de insertar (corrige error 1452).
+-- ============================================================
 
-CREATE PROCEDURE `BloqueoHorario`(
-    IN clienteID INT, 
-    IN domiciliarioID INT, 
-    IN fechaHoraEntregaEstimada DATETIME
-) 
-BEGIN 
-    DECLARE horaActual TIME; 
-    DECLARE fechaEntrega DATE; 
-    DECLARE fechaHoy DATE; 
-    
-    SET horaActual = CURTIME(); 
-    SET fechaEntrega = DATE(fechaHoraEntregaEstimada); 
-    SET fechaHoy = CURDATE(); 
-    
-    IF fechaEntrega = fechaHoy AND horaActual > '18:00:00' THEN 
-        SIGNAL SQLSTATE '45000' 
-        SET MESSAGE_TEXT = 'Después de las 6:00 PM no se permiten pedidos para el mismo día.'; 
-    ELSE 
-        INSERT INTO pedidos ( 
-            fechaHoraCreacion, 
-            fechaHoraEntregaEstimada, 
-            estadoPedido, 
-            cliente_idCliente, 
-            domiciliario_idDomiciliario 
-        ) 
-        VALUES ( 
-            NOW(), 
-            fechaHoraEntregaEstimada, 
-            'Pendiente', 
-            clienteID, 
-            domiciliarioID 
-        ); 
-    END IF; 
-END //
+INSERT INTO movimientos (tipoMovimiento, cantidad, fechaHora, panadero_idPanadero, producto_idProducto)
+SELECT 'ENTRADA', 50, '2026-11-25 06:00:00', u.panadero_idPanadero, p.idProducto
+FROM usuarios u
+INNER JOIN panaderos pa ON pa.idPanadero = u.panadero_idPanadero
+INNER JOIN productos p ON p.nombre = 'Pan Baguette'
+WHERE u.correo = 'diazacostajeison@gmail.com'
+  AND u.panadero_idPanadero IS NOT NULL
+  AND p.idProducto = (SELECT MIN(p2.idProducto) FROM productos p2 WHERE p2.nombre = 'Pan Baguette')
+  AND NOT EXISTS (
+      SELECT 1 FROM movimientos m
+      WHERE m.tipoMovimiento = 'ENTRADA'
+        AND m.cantidad = 50
+        AND m.fechaHora = '2026-11-25 06:00:00'
+        AND m.panadero_idPanadero = u.panadero_idPanadero
+        AND m.producto_idProducto = p.idProducto
+  );
 
--- TRIGGERS
+-- ============================================================
+-- 7 Y 8. PEDIDOS, DETALLES DE PEDIDOS Y RECIBOS
+-- Pedidos de prueba de Martin (08:00:00) y Kevin (08:30:00).
+-- ============================================================
 
-CREATE TRIGGER actualizarStockMovimiento
-AFTER INSERT ON movimientos
-FOR EACH ROW
-BEGIN
-    IF NEW.tipoMovimiento = 'Entrada' THEN
-        UPDATE inventarios 
-        SET stockActual = stockActual + NEW.cantidad
-        WHERE producto_idProducto = NEW.producto_idProducto;
-    ELSEIF NEW.tipoMovimiento = 'Salida' THEN
-        UPDATE inventarios 
-        SET stockActual = stockActual - NEW.cantidad
-        WHERE producto_idProducto = NEW.producto_idProducto;
-    ELSEIF NEW.tipoMovimiento = 'Ajuste' THEN
-        UPDATE inventarios 
-        SET stockActual = NEW.cantidad
-        WHERE producto_idProducto = NEW.producto_idProducto;
-    END IF;
-END //
+INSERT INTO pedidos (fechaHoraCreacion, estadoPedido, cliente_idCliente, domiciliario_idDomiciliario)
+SELECT '2026-11-25 08:00:00', 'ENTREGADO', uc.cliente_idCliente, ud.domiciliario_idDomiciliario
+FROM usuarios uc
+INNER JOIN clientes c ON c.idCliente = uc.cliente_idCliente
+CROSS JOIN usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+WHERE uc.correo = 'mcrmunoz25@gmail.com'
+  AND ud.correo = 'sneydermunos0@gmail.com'
+  AND uc.cliente_idCliente IS NOT NULL
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM pedidos pe
+      WHERE pe.fechaHoraCreacion = '2026-11-25 08:00:00'
+        AND pe.cliente_idCliente = uc.cliente_idCliente
+  );
 
-CREATE TRIGGER congelarPrecioDetalle
-BEFORE INSERT ON detalle_pedidos
-FOR EACH ROW
-BEGIN
-    DECLARE v_precio DECIMAL(10, 2);
-    
-    SELECT precio INTO v_precio
-    FROM productos
-    WHERE idProducto = NEW.producto_idProducto;
-    
-    SET NEW.precioFijo = v_precio;
-END //
+INSERT INTO pedidos (fechaHoraCreacion, estadoPedido, cliente_idCliente, domiciliario_idDomiciliario)
+SELECT '2026-11-25 08:30:00', 'ENTREGADO', uc.cliente_idCliente, ud.domiciliario_idDomiciliario
+FROM usuarios uc
+INNER JOIN clientes c ON c.idCliente = uc.cliente_idCliente
+CROSS JOIN usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+WHERE uc.correo = 'julicahvez12@gmail.com'
+  AND ud.correo = 'sneydermunos0@gmail.com'
+  AND uc.cliente_idCliente IS NOT NULL
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM pedidos pe
+      WHERE pe.fechaHoraCreacion = '2026-11-25 08:30:00'
+        AND pe.cliente_idCliente = uc.cliente_idCliente
+  );
 
-CREATE TRIGGER actualizarTotalRecibo
-AFTER INSERT ON detalle_pedidos
-FOR EACH ROW
-BEGIN
-    DECLARE v_total DECIMAL(10, 2);
-    
-    SELECT SUM(precioFijo * cantidad) INTO v_total
-    FROM detalle_pedidos
-    WHERE pedido_idPedido = NEW.pedido_idPedido;
-    
-    UPDATE recibos
-    SET totalPagar = v_total
-    WHERE pedido_idPedido = NEW.pedido_idPedido;
-END //
+-- ============================================================
+-- 9. DETALLES DE PEDIDOS (BLOQUE CORREGIDO SIN ERROR 1064)
+-- ============================================================
 
-CREATE TRIGGER validarExclusividadRol
-BEFORE INSERT ON usuarios
-FOR EACH ROW
-BEGIN
-    DECLARE v_roles_contados INT DEFAULT 0;
-    
-    IF NEW.cliente_idCliente IS NOT NULL THEN
-        SET v_roles_contados = v_roles_contados + 1;
-    END IF;
-    
-    IF NEW.panadero_idPanadero IS NOT NULL THEN
-        SET v_roles_contados = v_roles_contados + 1;
-    END IF;
+INSERT INTO detalles_pedidos (precioFijo, cantidad, pedido_idPedido, producto_idProducto)
+SELECT p.precio, 2, pe.idPedido, p.idProducto
+FROM pedidos pe
+INNER JOIN clientes c ON c.idCliente = pe.cliente_idCliente
+INNER JOIN usuarios u ON u.cliente_idCliente = c.idCliente
+INNER JOIN productos p ON p.nombre = 'Pan Baguette'
+WHERE u.correo = 'julicahvez12@gmail.com'
+  AND pe.fechaHoraCreacion = '2026-11-25 08:30:00'
+  AND p.idProducto = (SELECT MIN(p2.idProducto) FROM productos p2 WHERE p2.nombre = 'Pan Baguette')
+  AND NOT EXISTS (
+      SELECT 1 FROM detalles_pedidos dp
+      WHERE dp.pedido_idPedido = pe.idPedido AND dp.producto_idProducto = p.idProducto
+  );
 
-    IF NEW.domiciliario_idDomiciliario IS NOT NULL THEN
-        SET v_roles_contados = v_roles_contados + 1;
-    END IF;
-    
-    IF v_roles_contados > 1 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Error: Un usuario no puede tener mas de un subtipo de rol asignado.';
-    END IF;
-END //
+INSERT INTO detalles_pedidos (precioFijo, cantidad, pedido_idPedido, producto_idProducto)
+SELECT p.precio, 2, pe.idPedido, p.idProducto
+FROM pedidos pe
+INNER JOIN clientes c ON c.idCliente = pe.cliente_idCliente
+INNER JOIN usuarios u ON u.cliente_idCliente = c.idCliente
+INNER JOIN productos p ON p.nombre = 'Roscon'
+WHERE u.correo = 'julicahvez12@gmail.com'
+  AND pe.fechaHoraCreacion = '2026-11-25 08:30:00'
+  AND p.idProducto = (SELECT MIN(p2.idProducto) FROM productos p2 WHERE p2.nombre = 'Roscon')
+  AND NOT EXISTS (
+      SELECT 1 FROM detalles_pedidos dp
+      WHERE dp.pedido_idPedido = pe.idPedido AND dp.producto_idProducto = p.idProducto
+  );
 
-CREATE TRIGGER actualizarEstadoProducto
-AFTER UPDATE ON inventarios
-FOR EACH ROW
-BEGIN
-    IF NEW.stockActual <= 0 THEN
-        UPDATE productos
-        SET estado = 'Agotado'
-        WHERE idProducto = NEW.producto_idProducto;
-    ELSE
-        UPDATE productos
-        SET estado = 'Disponible'
-        WHERE idProducto = NEW.producto_idProducto;
-    END IF;
-END //
+-- ============================================================
+-- 10. RUTA DE ENTREGA Y PARADAS
+-- ============================================================
 
--- FUNCIONES
+SET @url_ruta_panify = 'https://www.google.com/maps/dir/Soacha,+Cundinamarca/Soacha,+Cundinamarca';
 
-CREATE FUNCTION calcularSubtotalLinea(
-    p_cantidad INT,
-    p_precioFijo DECIMAL(10,2)
-) 
-RETURNS DECIMAL(10,2) 
-DETERMINISTIC
-BEGIN
-    RETURN (p_cantidad * p_precioFijo);
-END //
+INSERT INTO rutasentrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
+SELECT 'COMPLETADA', @url_ruta_panify, d.idDomiciliario
+FROM usuarios u
+INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
+WHERE u.correo = 'sneydermunos0@gmail.com'
+  AND u.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM rutasentrega r
+      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
+        AND r.urlRutaGoogle = @url_ruta_panify
+  );
 
-CREATE FUNCTION calcularTotalPedido(
-    p_idPedido INT
-) 
-RETURNS DECIMAL(10,2) 
-READS SQL DATA
-BEGIN
-    DECLARE v_total DECIMAL(10,2);
-    
-    SELECT IFNULL(SUM(cantidad * precioFijo), 0.00) INTO v_total
-    FROM detalle_pedidos
-    WHERE pedido_idPedido = p_idPedido;
-    
-    RETURN v_total;
-END //
+INSERT INTO rutasparada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
+SELECT re.idRutasEntrega, pe.idPedido, 1, 'ENTREGADA'
+FROM rutasentrega re
+INNER JOIN domiciliarios d ON d.idDomiciliario = re.domiciliarios_idDomiciliario
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = d.idDomiciliario
+INNER JOIN pedidos pe ON pe.fechaHoraCreacion = '2026-11-25 08:00:00'
+INNER JOIN clientes c ON c.idCliente = pe.cliente_idCliente
+INNER JOIN usuarios uc ON uc.cliente_idCliente = c.idCliente
+WHERE ud.correo = 'sneydermunos0@gmail.com'
+  AND uc.correo = 'mcrmunoz25@gmail.com'
+  AND re.urlRutaGoogle = @url_ruta_panify
+  AND NOT EXISTS (
+      SELECT 1 FROM rutasparada rp
+      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
+        AND rp.pedidos_idPedido = pe.idPedido
+  );
 
-CREATE FUNCTION contarPedidosActivosCliente(
-    p_idCliente INT
-) 
-RETURNS INT 
-READS SQL DATA
-BEGIN
-    DECLARE v_conteo INT DEFAULT 0;
-    
-    SELECT COUNT(*) INTO v_conteo
-    FROM pedidos
-    WHERE cliente_idCliente = p_idCliente 
-      AND estadoPedido IN ('Pendiente', 'En preparación', 'Listo', 'En camino');
-      
-    RETURN v_conteo;
-END //
+INSERT INTO rutasparada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
+SELECT re.idRutasEntrega, pe.idPedido, 2, 'ENTREGADA'
+FROM rutasentrega re
+INNER JOIN domiciliarios d ON d.idDomiciliario = re.domiciliarios_idDomiciliario
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = d.idDomiciliario
+INNER JOIN pedidos pe ON pe.fechaHoraCreacion = '2026-11-25 08:30:00'
+INNER JOIN clientes c ON c.idCliente = pe.cliente_idCliente
+INNER JOIN usuarios uc ON uc.cliente_idCliente = c.idCliente
+WHERE ud.correo = 'sneydermunos0@gmail.com'
+  AND uc.correo = 'julicahvez12@gmail.com'
+  AND re.urlRutaGoogle = @url_ruta_panify
+  AND NOT EXISTS (
+      SELECT 1 FROM rutasparada rp
+      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
+        AND rp.pedidos_idPedido = pe.idPedido
+  );
 
-CREATE FUNCTION obtenerTotalUnidadesPedido(
-    p_idPedido INT
-) 
-RETURNS INT 
-READS SQL DATA
-BEGIN
-    DECLARE v_totalUnidades INT DEFAULT 0;
-    
-    SELECT IFNULL(SUM(cantidad), 0) INTO v_totalUnidades
-    FROM detalle_pedidos
-    WHERE pedido_idPedido = p_idPedido;
-    
-    RETURN v_totalUnidades;
-END //
+-- ============================================================
+-- 11. TABLAS DE SEGURIDAD
+-- codigo_restablecimiento, revoked_tokens y alembic_version intactas.
+-- ============================================================
 
-CREATE FUNCTION obtenerDescuentoCliente(
-    p_idCliente INT
-) 
-RETURNS DECIMAL(5,2) 
-READS SQL DATA
-BEGIN
-    DECLARE v_tipoCliente VARCHAR(20);
-    DECLARE v_descuento DECIMAL(5,2) DEFAULT 0.00;
-    
-    SELECT tipoCliente INTO v_tipoCliente
-    FROM clientes
-    WHERE idCliente = p_idCliente;
-    
-    IF v_tipoCliente = 'Frecuente' THEN
-        SET v_descuento = 10.00;
-    ELSEIF v_tipoCliente = 'Nuevo' THEN
-        SET v_descuento = 5.00;
-    ELSE
-        SET v_descuento = 0.00;
-    END IF;
-    
-    RETURN v_descuento;
-END //
+COMMIT;
 
-DELIMITER ;
+-- ============================================================
+-- 12. VALIDACIÓN FINAL
+-- ============================================================
+
+SELECT u.idUsuario, u.nombre, u.apellido, u.correo, r.nombre AS rol,
+       u.telefono, u.estado,
+       u.cliente_idCliente, u.panadero_idPanadero, u.domiciliario_idDomiciliario
+FROM usuarios u
+INNER JOIN roles r ON r.idRol = u.Rol_idRol
+WHERE u.correo IN (
+    'mcrmunoz25@gmail.com',
+    'sneydermunos0@gmail.com',
+    'diazacostajeison@gmail.com',
+    'brandonduv007@gmail.com',
+    'julicahvez12@gmail.com'
+)
+ORDER BY u.idUsuario;
+
+SELECT p.idProducto, p.nombre, p.precio, p.estado,
+       i.stockMinimo, i.stockActual
+FROM productos p
+INNER JOIN inventarios i ON i.producto_idProducto = p.idProducto
+WHERE p.nombre IN (
+    'Pan Aliñado', 'Pan Rollo', 'Roscon', 'Pan de Queso', 'Pan Baguette',
+    'Pan Galleta', 'Pan Mani', 'Pan Campesino', 'Lenguas', 'Pan Hojaldre'
+)
+ORDER BY p.idProducto;
+
+SELECT m.idMovimiento, m.tipoMovimiento, m.cantidad, m.fechaHora,
+       pa.idPanadero, p.nombre AS producto
+FROM movimientos m
+INNER JOIN panaderos pa ON pa.idPanadero = m.panadero_idPanadero
+INNER JOIN productos p ON p.idProducto = m.producto_idProducto
+INNER JOIN usuarios u ON u.panadero_idPanadero = pa.idPanadero
+WHERE u.correo = 'diazacostajeison@gmail.com'
+ORDER BY m.fechaHora;
+
+SELECT pe.idPedido, pe.fechaHoraCreacion, pe.estadoPedido,
+       uc.correo AS cliente, ud.correo AS domiciliario,
+       re.estadoRuta, r.totalPagar
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+LEFT JOIN recibos r ON r.pedido_idPedido = pe.idPedido
+LEFT JOIN rutasparada rp ON rp.pedidos_idPedido = pe.idPedido
+LEFT JOIN rutasentrega re ON re.idRutasEntrega = rp.rutasEntrega_idRutasEntrega
+WHERE uc.correo IN ('mcrmunoz25@gmail.com', 'julicahvez12@gmail.com')
+  AND pe.fechaHoraCreacion IN ('2026-11-25 08:00:00', '2026-11-25 08:30:00')
+ORDER BY pe.fechaHoraCreacion;
