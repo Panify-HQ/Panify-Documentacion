@@ -43,7 +43,7 @@ SET @id_cliente_martin := COALESCE(
     (SELECT cliente_idCliente FROM usuarios WHERE correo = 'mcrmunoz25@gmail.com' AND cliente_idCliente IS NOT NULL ORDER BY idUsuario LIMIT 1),
     (SELECT COALESCE(MAX(idCliente), 0) + 1 FROM clientes)
 );
-INSERT INTO clientes (idCliente, tipoCliente, `dirección`)
+INSERT INTO clientes (idCliente, tipoCliente, direccion)
 SELECT @id_cliente_martin, 'Frecuente', 'Calle 13 # 4-50, Soacha, Cundinamarca'
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_martin);
 
@@ -51,7 +51,7 @@ SET @id_cliente_kevin := COALESCE(
     (SELECT cliente_idCliente FROM usuarios WHERE correo = 'julicahvez12@gmail.com' AND cliente_idCliente IS NOT NULL ORDER BY idUsuario LIMIT 1),
     (SELECT COALESCE(MAX(idCliente), 0) + 1 FROM clientes)
 );
-INSERT INTO clientes (idCliente, tipoCliente, `dirección`)
+INSERT INTO clientes (idCliente, tipoCliente, direccion)
 SELECT @id_cliente_kevin, 'Nuevo', 'Carrera 7 # 12-34, Soacha, Cundinamarca'
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_kevin);
 
@@ -180,6 +180,15 @@ WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Lenguas');
 INSERT INTO productos (nombre, precio, estado)
 SELECT 'Pan Hojaldre', 2500.00, 'Disponible'
 WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Hojaldre');
+-- Asignar categoría a los productos de prueba
+UPDATE productos
+SET categoria = 'Panadería'
+WHERE categoria IS NULL
+  AND nombre IN (
+    'Pan Aliñado', 'Pan Rollo', 'Roscon', 'Pan de Queso',
+    'Pan Baguette', 'Pan Galleta', 'Pan Mani', 'Pan Campesino',
+    'Lenguas', 'Pan Hojaldre'
+  );
 
 -- ============================================================
 -- 5. INVENTARIOS
