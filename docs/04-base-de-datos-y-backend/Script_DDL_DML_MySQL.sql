@@ -1,5 +1,5 @@
 -- ============================================================
--- PANIFY | SCRIPT GLOBAL DE DATOS DE PRUEBA (CORREGIDO)
+-- PANIFY | SCRIPT GLOBAL DE DATOS DE PRUEBA 
 -- Base: panify (MariaDB / MySQL Workbench)
 -- ============================================================
 
@@ -240,8 +240,15 @@ WHERE u.correo = 'diazacostajeison@gmail.com'
 -- Pedidos de prueba de Martin (08:00:00) y Kevin (08:30:00).
 -- ============================================================
 
-INSERT INTO pedidos (fechaHoraCreacion, estadoPedido, cliente_idCliente, domiciliario_idDomiciliario)
-SELECT '2026-11-25 08:00:00', 'ENTREGADO', uc.cliente_idCliente, ud.domiciliario_idDomiciliario
+INSERT INTO pedidos (
+    fechaHoraCreacion,
+    fechaHoraEntregaEstimada,
+    estadoPedido,
+    cliente_idCliente,
+    domiciliario_idDomiciliario
+)
+SELECT '2026-11-25 08:00:00', '2026-11-25 09:00:00', 'Entregado',
+       uc.cliente_idCliente, ud.domiciliario_idDomiciliario
 FROM usuarios uc
 INNER JOIN clientes c ON c.idCliente = uc.cliente_idCliente
 CROSS JOIN usuarios ud
@@ -256,8 +263,15 @@ WHERE uc.correo = 'mcrmunoz25@gmail.com'
         AND pe.cliente_idCliente = uc.cliente_idCliente
   );
 
-INSERT INTO pedidos (fechaHoraCreacion, estadoPedido, cliente_idCliente, domiciliario_idDomiciliario)
-SELECT '2026-11-25 08:30:00', 'ENTREGADO', uc.cliente_idCliente, ud.domiciliario_idDomiciliario
+INSERT INTO pedidos (
+    fechaHoraCreacion,
+    fechaHoraEntregaEstimada,
+    estadoPedido,
+    cliente_idCliente,
+    domiciliario_idDomiciliario
+)
+SELECT '2026-11-25 08:30:00', '2026-11-25 09:30:00', 'Entregado',
+       uc.cliente_idCliente, ud.domiciliario_idDomiciliario
 FROM usuarios uc
 INNER JOIN clientes c ON c.idCliente = uc.cliente_idCliente
 CROSS JOIN usuarios ud
@@ -381,7 +395,7 @@ WHERE u.correo IN (
 )
 ORDER BY u.idUsuario;
 
-SELECT p.idProducto, p.nombre, p.precio, p.estado,
+SELECT p.idProducto, p.nombre, p.precio, p.estado, p.categoria,
        i.stockMinimo, i.stockActual
 FROM productos p
 INNER JOIN inventarios i ON i.producto_idProducto = p.idProducto
@@ -400,7 +414,7 @@ INNER JOIN usuarios u ON u.panadero_idPanadero = pa.idPanadero
 WHERE u.correo = 'diazacostajeison@gmail.com'
 ORDER BY m.fechaHora;
 
-SELECT pe.idPedido, pe.fechaHoraCreacion, pe.estadoPedido,
+SELECT pe.idPedido, pe.fechaHoraCreacion, pe.fechaHoraEntregaEstimada, pe.estadoPedido,
        uc.correo AS cliente, ud.correo AS domiciliario,
        re.estadoRuta, r.totalPagar
 FROM pedidos pe
