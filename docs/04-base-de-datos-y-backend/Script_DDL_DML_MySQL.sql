@@ -180,7 +180,10 @@ WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Lenguas');
 INSERT INTO productos (nombre, precio, estado)
 SELECT 'Pan Hojaldre', 2500.00, 'Disponible'
 WHERE NOT EXISTS (SELECT 1 FROM productos WHERE nombre = 'Pan Hojaldre');
--- Asignar categoría a los productos de prueba
+-- Guardar el modo seguro de esta conexión
+SET @modo_seguro_panify = @@SESSION.sql_safe_updates;
+SET SESSION sql_safe_updates = 0;
+
 UPDATE productos
 SET categoria = 'Panadería'
 WHERE categoria IS NULL
@@ -189,6 +192,9 @@ WHERE categoria IS NULL
     'Pan Baguette', 'Pan Galleta', 'Pan Mani', 'Pan Campesino',
     'Lenguas', 'Pan Hojaldre'
   );
+
+-- Restaurar el modo seguro de esta conexión
+SET SESSION sql_safe_updates = @modo_seguro_panify;
 
 -- ============================================================
 -- 5. INVENTARIOS
