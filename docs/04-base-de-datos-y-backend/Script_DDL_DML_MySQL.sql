@@ -1,9 +1,7 @@
 -- ============================================================
--- PANIFY | SCRIPT GLOBAL DE DATOS DE PRUEBA (10 registros por tabla)
+-- PANIFY | SCRIPT GLOBAL DE DATOS DE PRUEBA (ADAPTADO AL ESQUEMA ACTUAL)
 -- Base: panify (MariaDB / MySQL Workbench)
--- Adaptado a los models SQLAlchemy actuales (app/models/*).
--- Es idempotente: cada INSERT valida por llave natural (correo,
--- nombre, fecha, jti) antes de insertar, así que se puede re-ejecutar.
+-- Idempotente: valida antes de insertar para poder re-ejecutarse.
 -- Contraseña de prueba de TODOS los usuarios: Panify2026*
 -- ============================================================
 
@@ -1341,253 +1339,133 @@ WHERE (u.correo, pe.fechaHoraCreacion) IN (
 GROUP BY pe.idPedido, pe.fechaHoraCreacion;
 
 -- ============================================================
--- 11. RUTAS DE ENTREGA (10) Y 12. PARADAS (10, una por ruta)
--- Los pedidos 3 y 5 tuvieron un primer intento FALLIDA y una segunda ruta
--- ENTREGADA (reintento); por eso hay 10 paradas sobre 8 pedidos asignados.
+-- 11. RUTAS DE ENTREGA (1 ruta por pedido asignado a domiciliario)
+-- Esquema actual: (idRutasEntrega, urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+-- pedido_idPedido es NOT NULL y UNIQUE, por lo que se inserta 1 ruta por pedido.
 -- ============================================================
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+13+%23+4-50%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'sneydermunos0@gmail.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+13+%23+4-50%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  );
+-- 1. Pedido Martin Cruz Muñoz (2026-11-24 08:00:00) -> Brayan Sneyder Devia Muñoz
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+13+%23+4-50%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'mcrmunoz25@gmail.com'
+  AND pe.fechaHoraCreacion = '2026-11-24 08:00:00'
+  AND ud.correo = 'sneydermunos0@gmail.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+7+%23+12-34%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'sneydermunos0@gmail.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+7+%23+12-34%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  );
+-- 2. Pedido Kevin Julian Gonzalez Chavez (2026-11-24 09:30:00) -> Brayan Sneyder Devia Muñoz
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+7+%23+12-34%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'julicahvez12@gmail.com'
+  AND pe.fechaHoraCreacion = '2026-11-24 09:30:00'
+  AND ud.correo = 'sneydermunos0@gmail.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=1', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'nicolas.ferreira@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=1'
-  );
+-- 3. Pedido Laura Camila Ramírez Torres (2026-11-25 08:00:00) -> Nicolás Ferreira Cano
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'laura.ramirez@example.com'
+  AND pe.fechaHoraCreacion = '2026-11-25 08:00:00'
+  AND ud.correo = 'nicolas.ferreira@example.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=2', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'nicolas.ferreira@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=2'
-  );
+-- 4. Pedido Andrés Felipe Rojas Pardo (2026-11-25 10:00:00) -> Nicolás Ferreira Cano
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+9+%23+22-15%2C+Barrio+Compartir%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'andres.rojas@example.com'
+  AND pe.fechaHoraCreacion = '2026-11-25 10:00:00'
+  AND ud.correo = 'nicolas.ferreira@example.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+9+%23+22-15%2C+Barrio+Compartir%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'nicolas.ferreira@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+9+%23+22-15%2C+Barrio+Compartir%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  );
+-- 5. Pedido Diana Marcela Cárdenas Gil (2026-11-26 07:45:00) -> Daniel Santiago Poveda Rey
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'diana.cardenas@example.com'
+  AND pe.fechaHoraCreacion = '2026-11-26 07:45:00'
+  AND ud.correo = 'daniel.poveda@example.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=1', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'daniel.poveda@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=1'
-  );
+-- 6. Pedido Julián David Moreno Ortiz (2026-11-27 09:00:00) -> Daniel Santiago Poveda Rey
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Transversal+3+%23+18-60%2C+Ciudad+Verde%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'julian.moreno@example.com'
+  AND pe.fechaHoraCreacion = '2026-11-27 09:00:00'
+  AND ud.correo = 'daniel.poveda@example.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=2', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'daniel.poveda@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=2'
-  );
+-- 7. Pedido Sofía Alejandra Herrera Beltrán (2026-12-01 07:30:00) -> Jhon Fredy Aguirre Mora
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+4+%23+31-12%2C+Barrio+San+Humberto%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'sofia.herrera@example.com'
+  AND pe.fechaHoraCreacion = '2026-12-01 07:30:00'
+  AND ud.correo = 'jhon.aguirre@example.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'COMPLETADA', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Transversal+3+%23+18-60%2C+Ciudad+Verde%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'daniel.poveda@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Transversal+3+%23+18-60%2C+Ciudad+Verde%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  );
-
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'EN_CURSO', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+4+%23+31-12%2C+Barrio+San+Humberto%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'jhon.aguirre@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+4+%23+31-12%2C+Barrio+San+Humberto%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  );
-
-INSERT INTO rutasEntrega (estadoRuta, urlRutaGoogle, domiciliarios_idDomiciliario)
-SELECT 'PENDIENTE', 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+25+%23+10-33%2C+Barrio+La+Despensa%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario
-FROM usuarios u
-INNER JOIN domiciliarios d ON d.idDomiciliario = u.domiciliario_idDomiciliario
-WHERE u.correo = 'cristian.ariza@example.com'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasEntrega r
-      WHERE r.domiciliarios_idDomiciliario = d.idDomiciliario
-        AND r.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+25+%23+10-33%2C+Barrio+La+Despensa%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'ENTREGADA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'mcrmunoz25@gmail.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-24 08:00:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+13+%23+4-50%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'ENTREGADA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'julicahvez12@gmail.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-24 09:30:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+7+%23+12-34%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'FALLIDA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'laura.ramirez@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-25 08:00:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=1'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'ENTREGADA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'laura.ramirez@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-25 08:00:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=2'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'ENTREGADA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'andres.rojas@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-25 10:00:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+9+%23+22-15%2C+Barrio+Compartir%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'FALLIDA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'diana.cardenas@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-26 07:45:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=1'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'ENTREGADA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'diana.cardenas@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-26 07:45:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling&intento=2'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'ENTREGADA'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'julian.moreno@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-11-27 09:00:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Transversal+3+%23+18-60%2C+Ciudad+Verde%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'PENDIENTE'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'sofia.herrera@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-12-01 07:30:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+4+%23+31-12%2C+Barrio+San+Humberto%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
-
-INSERT INTO rutasParada (rutasEntrega_idRutasEntrega, pedidos_idPedido, ordenEntrega, estadoParada)
-SELECT re.idRutasEntrega, pe.idPedido, 1, 'PENDIENTE'
-FROM rutasEntrega re
-INNER JOIN usuarios uc ON uc.correo = 'camilo.vargas@example.com'
-INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
-                     AND pe.fechaHoraCreacion = '2026-12-01 08:00:00'
-WHERE re.urlRutaGoogle = 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+25+%23+10-33%2C+Barrio+La+Despensa%2C+Soacha%2C+Cundinamarca&travelmode=bicycling'
-  AND NOT EXISTS (
-      SELECT 1 FROM rutasParada rp
-      WHERE rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
-        AND rp.pedidos_idPedido = pe.idPedido
-  );
+-- 8. Pedido Camilo Andrés Vargas Peña (2026-12-01 08:00:00) -> Cristian Camilo Ariza Peña
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT
+    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+25+%23+10-33%2C+Barrio+La+Despensa%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
+    ud.domiciliario_idDomiciliario,
+    pe.idPedido
+FROM pedidos pe
+INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
+INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
+WHERE uc.correo = 'camilo.vargas@example.com'
+  AND pe.fechaHoraCreacion = '2026-12-01 08:00:00'
+  AND ud.correo = 'cristian.ariza@example.com'
+  AND ud.domiciliario_idDomiciliario IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
 
 -- ============================================================
--- 13. CODIGO_RESTABLECIMIENTO
+-- 12. CODIGO_RESTABLECIMIENTO
 -- codigo_hash = SHA-256 (hex, 64 caracteres) de un código de 6 dígitos.
 -- vence_en = creado_en + 15 minutos.
 -- ============================================================
@@ -1683,7 +1561,7 @@ WHERE u.correo = 'nicolas.ferreira@example.com'
   );
 
 -- ============================================================
--- 14. REVOKED_TOKENS (jti = UUID de 36 caracteres)
+-- 13. REVOKED_TOKENS (jti = UUID de 36 caracteres)
 -- ============================================================
 
 INSERT INTO revoked_tokens (jti, expires_at)
@@ -1731,10 +1609,9 @@ WHERE NOT EXISTS (SELECT 1 FROM revoked_tokens WHERE jti = '72dfb282-7ce8-524c-b
 COMMIT;
 
 -- ============================================================
--- 15. VALIDACIÓN FINAL
+-- 14. VALIDACIÓN FINAL
 -- ============================================================
 
--- Conteo por tabla (usuarios = 30 de perfiles + 1 administrador, más los que ya existieran)
 SELECT 'roles' AS tabla, COUNT(*) AS total FROM roles
 UNION ALL SELECT 'usuarios', COUNT(*) FROM usuarios
 UNION ALL SELECT 'clientes', COUNT(*) FROM clientes
@@ -1746,19 +1623,16 @@ UNION ALL SELECT 'movimientos', COUNT(*) FROM movimientos
 UNION ALL SELECT 'pedidos', COUNT(*) FROM pedidos
 UNION ALL SELECT 'detalles_pedidos', COUNT(*) FROM detalles_pedidos
 UNION ALL SELECT 'recibos', COUNT(*) FROM recibos
-UNION ALL SELECT 'rutasEntrega', COUNT(*) FROM rutasEntrega
-UNION ALL SELECT 'rutasParada', COUNT(*) FROM rutasParada
+UNION ALL SELECT 'rutasentrega', COUNT(*) FROM rutasentrega
 UNION ALL SELECT 'codigo_restablecimiento', COUNT(*) FROM codigo_restablecimiento
 UNION ALL SELECT 'revoked_tokens', COUNT(*) FROM revoked_tokens;
 
--- Usuarios con su rol y perfil
 SELECT u.idUsuario, u.nombre, u.apellido, u.correo, r.nombre AS rol, u.estado,
        u.cliente_idCliente, u.panadero_idPanadero, u.domiciliario_idDomiciliario
 FROM usuarios u
 INNER JOIN roles r ON r.idRol = u.Rol_idRol
 ORDER BY u.idUsuario;
 
--- Productos con inventario y alerta de stock
 SELECT p.idProducto, p.nombre, p.precio, p.estado, p.categoria,
        i.stockMinimo, i.stockActual,
        CASE WHEN i.stockActual = 0 THEN 'AGOTADO'
@@ -1768,7 +1642,6 @@ FROM productos p
 INNER JOIN inventarios i ON i.producto_idProducto = p.idProducto
 ORDER BY p.idProducto;
 
--- Pedidos con cliente, domiciliario, recibo y verificación del total
 SELECT pe.idPedido, pe.fechaHoraCreacion, pe.estadoPedido,
        uc.correo AS cliente, ud.correo AS domiciliario,
        r.totalPagar,
@@ -1780,10 +1653,9 @@ LEFT JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomi
 LEFT JOIN recibos r ON r.pedido_idPedido = pe.idPedido
 ORDER BY pe.fechaHoraCreacion;
 
--- Rutas y paradas
-SELECT re.idRutasEntrega, re.estadoRuta, ud.correo AS domiciliario,
-       rp.pedidos_idPedido, rp.ordenEntrega, rp.estadoParada
-FROM rutasEntrega re
+SELECT re.idRutasEntrega, re.pedido_idPedido, pe.estadoPedido,
+       ud.correo AS domiciliario, re.urlRutaGoogle
+FROM rutasentrega re
+INNER JOIN pedidos pe ON pe.idPedido = re.pedido_idPedido
 INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = re.domiciliarios_idDomiciliario
-LEFT JOIN rutasParada rp ON rp.rutasEntrega_idRutasEntrega = re.idRutasEntrega
 ORDER BY re.idRutasEntrega;
