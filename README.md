@@ -38,11 +38,11 @@ Panify centraliza y digitaliza ese flujo para eliminar el registro manual, optim
 
 |     | Módulo                       | Descripción                                                                                                   | Responsable                     |
 | :-: | :--------------------------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------ |
-| 🔐  | **Autenticación y Usuarios** | Login, control de acceso por rol, registro, recuperación de contraseña y perfil con historial                 | Kevin Julián González Chavez    |
-| 🥐  | **Productos e Inventario**   | CRUD del catálogo, stock mínimo, alerta de producto agotado y actualización automática al confirmar un pedido | Martin Cruz Muñoz               |
+| 🔐  | **Autenticación y Usuarios** | Login, control de acceso por rol, registro, recuperación de contraseña y perfil con foto e historial          | Kevin Julián González Chavez    |
+| 🥐  | **Productos e Inventario**   | CRUD del catálogo con imagen, stock mínimo, alerta de producto agotado y actualización automática al confirmar un pedido | Martin Cruz Muñoz               |
 | 🛒  | **Pedidos**                  | Creación de órdenes validadas contra el stock y bloqueo horario para pedidos del mismo día                    | Brayan Sneyder Devia Muñoz      |
 | 🧾  | **Recibos**                  | Comprobantes en PDF y reportes operativos (diarios, semanales de lunes a domingo y mensuales)                 | Brandon Duvan Guevara Rodríguez |
-| 🚴  | **Entregas y Rutas**         | Panel de prioridades por hora y urgencia, con lista de rutas simplificada                                     | Jeison Alejandro Diaz Acosta    |
+| 🚴  | **Entregas y Rutas**         | Panel de prioridades por hora y urgencia, con lista de rutas simplificada y enlace de ruta en Google Maps     | Jeison Alejandro Diaz Acosta    |
 
 ---
 
@@ -70,21 +70,52 @@ flowchart TD
 
 ## 🗄️ Modelo de Datos
 
-Modelo normalizado hasta la **3FN** en MySQL Workbench (13 tablas), con jerarquía de especialización (triángulo ISA) para el control de acceso.
+Modelo normalizado hasta la **3FN**, implementado en el backend con **SQLAlchemy** (15 tablas) y versionado con **Alembic**. Mantiene la jerarquía de especialización (triángulo ISA) para el control de acceso: `usuarios` apunta a su perfil de `clientes`, `panaderos` o `domiciliarios`, y a su `roles`.
 
 ```mermaid
 erDiagram
+    ROL ||--o{ USUARIO : "asigna"
     USUARIO ||--o| CLIENTE : "es"
     USUARIO ||--o| DOMICILIARIO : "es"
     USUARIO ||--o| PANADERO : "es"
+    USUARIO ||--o{ NOTIFICACION : "recibe"
+    USUARIO ||--o{ CODIGO_RESTABLECIMIENTO : "solicita"
     CLIENTE ||--o{ PEDIDO : "hace"
     DOMICILIARIO ||--o{ PEDIDO : "entrega"
-    PEDIDO ||--|| RECIBO : "genera"
+    DOMICILIARIO ||--o{ RUTA_ENTREGA : "recorre"
+    PEDIDO ||--o| RUTA_ENTREGA : "se asigna en"
+    PEDIDO ||--o| RECIBO : "genera"
     PEDIDO ||--|{ DETALLE_PEDIDO : "contiene"
     PRODUCTO ||--o{ DETALLE_PEDIDO : "incluido en"
+    PRODUCTO ||--o{ INVENTARIO : "controla stock"
+    PANADERO ||--o{ MOVIMIENTO : "registra"
+    PRODUCTO ||--o{ MOVIMIENTO : "afecta"
+    REVOKED_TOKEN {
+        string jti PK
+    }
 ```
 
-> 🔎 **Detalle:** `DETALLE_PEDIDO` congela el `precioFijo` histórico al comprar. El diagrama es un resumen; el modelo completo está en [`/docs/03-arquitectura-y-bd/`](./docs/03-arquitectura-y-bd/).
+<details>
+<summary><b>📋 Las 15 tablas por área</b></summary>
+<br/>
+
+| Área                    | Tablas                                                         |
+| :---------------------- | :------------------------------------------------------------- |
+| 🔐 Acceso y usuarios    | `roles`, `usuarios`, `clientes`, `panaderos`, `domiciliarios`  |
+| 🔑 Seguridad            | `codigo_restablecimiento`, `revoked_tokens`                    |
+| 🥐 Productos y stock    | `productos`, `inventarios`, `movimientos`                      |
+| 🛒 Pedidos y comprobantes | `pedidos`, `detalles_pedidos`, `recibos`                     |
+| 🚴 Entregas             | `rutasentrega` (una fila por pedido asignado a un domiciliario) |
+| 🔔 Comunicación         | `notificaciones` (clave única por usuario)                     |
+
+</details>
+
+> 🔎 **Detalles clave:**
+> - `detalles_pedidos` congela el `precioFijo` histórico al comprar y `recibos.totalPagar` se calcula como la suma de `cantidad × precioFijo`.
+> - `usuarios.fotoPerfilUrl` y `productos.imagenUrl` guardan la URL de la imagen (Cloudinary).
+> - `movimientos` registra cada `ENTRADA` (producción) o `SALIDA` (despacho) hecha por un panadero, para auditar el stock.
+>
+> El diagrama es un resumen; el modelo completo está en [`/docs/03-arquitectura-y-bd/`](./docs/03-arquitectura-y-bd/).
 
 ---
 
@@ -96,17 +127,24 @@ erDiagram
 
 <img src="https://skillicons.dev/icons?i=react,vite,bootstrap,js,html,css&perline=6" alt="Frontend" />
 
-**Datos y diseño**
+**Backend y datos**
 
-<img src="https://skillicons.dev/icons?i=mysql,figma&perline=6" alt="Datos y diseño" />
+<img src="https://skillicons.dev/icons?i=python,fastapi,mysql&perline=6" alt="Backend y datos" />
+
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![Alembic](https://img.shields.io/badge/Alembic-Migraciones-6BA81E?style=for-the-badge)
+
+**Diseño**
+
+<img src="https://skillicons.dev/icons?i=figma&perline=6" alt="Diseño" />
 
 **Control de versiones**
 
 <img src="https://skillicons.dev/icons?i=git,github&perline=6" alt="Git y GitHub" />
 
 ![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white)
-![JSON Server](https://img.shields.io/badge/JSON%20Server-Simulación-000000?style=for-the-badge&logo=json&logoColor=white)
-![Backend](https://img.shields.io/badge/Backend-Por%20definir-lightgrey?style=for-the-badge)
+![JSON Server](https://img.shields.io/badge/JSON%20Server-Simulación%20T4-000000?style=for-the-badge&logo=json&logoColor=white)
+![Backend](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 
 </div>
 
@@ -119,7 +157,7 @@ El proyecto está desacoplado en tres repositorios dentro de la organización **
 | Repositorio                                                              | Contenido                                            |      Estado      |
 | :----------------------------------------------------------------------- | :--------------------------------------------------- | :--------------: |
 | 🎨 [**`Panify-Frontend`**](https://github.com/Panify-HQ/Panify-Frontend) | Aplicación web cliente en React + Vite               | 🟡 En desarrollo |
-| ⚙️ [**`Panify-Backend`**](https://github.com/Panify-HQ/Panify-Backend)   | API REST (documentación en curso, stack por definir) | 🟠 En planeación |
+| ⚙️ [**`Panify-Backend`**](https://github.com/Panify-HQ/Panify-Backend)   | API REST en FastAPI + SQLAlchemy + Alembic + MySQL   | 🟡 En desarrollo |
 | 📄 **`Panify-Documentacion`** _(este repositorio)_                       | Análisis, UML, modelo de BD, costos y sustentaciones |    🟢 Activo     |
 
 ---
@@ -203,7 +241,7 @@ El proyecto formativo consta de **7 trimestres**. Estos son los artefactos ofici
 
 </details>
 
-**Leyenda:** 🟢 Completado · 🟡 En desarrollo / Pendiente · 🟠 En planeación
+**Leyenda:** 🟢 Completado · 🟡 En desarrollo / Pendiente
 
 ---
 
