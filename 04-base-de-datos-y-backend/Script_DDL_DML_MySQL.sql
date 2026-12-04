@@ -1,7 +1,11 @@
 -- ============================================================
--- PANIFY | SCRIPT GLOBAL DE DATOS DE PRUEBA (ADAPTADO AL ESQUEMA ACTUAL)
+-- PANIFY | SCRIPT GLOBAL DE DATOS DE PRUEBA (10 registros por tabla)
 -- Base: panify (MariaDB / MySQL Workbench)
--- Idempotente: valida antes de insertar para poder re-ejecutarse.
+-- Adaptado a los models SQLAlchemy actuales (app/models/*):
+-- usuarios.fotoPerfilUrl, rutasentrega (1 fila por pedido, sin rutasParada)
+-- y notificaciones.
+-- Es idempotente: cada INSERT valida por llave natural (correo,
+-- nombre, fecha, jti) antes de insertar, así que se puede re-ejecutar.
 -- Contraseña de prueba de TODOS los usuarios: Panify2026*
 -- ============================================================
 
@@ -51,13 +55,13 @@ SELECT @id_cliente_1, 'Frecuente', 'Calle 13 # 4-50, Soacha, Cundinamarca'
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_1);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Martin', 'Cruz Muñoz', 'mcrmunoz25@gmail.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000001', 'Activo',
-    @rol_cliente, @id_cliente_1, NULL, NULL
+    @rol_cliente, @id_cliente_1, NULL, NULL, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365930/5d9847cb-d721-4325-8257-ea914aff977e.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'mcrmunoz25@gmail.com');
 
 -- Kevin Julian Gonzalez Chavez
@@ -70,13 +74,13 @@ SELECT @id_cliente_2, 'Nuevo', 'Carrera 7 # 12-34, Soacha, Cundinamarca'
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_2);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Kevin Julian', 'Gonzalez Chavez', 'julicahvez12@gmail.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000005', 'Activo',
-    @rol_cliente, @id_cliente_2, NULL, NULL
+    @rol_cliente, @id_cliente_2, NULL, NULL, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365334/703cb98c-552f-4774-b135-9082d7797c24.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'julicahvez12@gmail.com');
 
 -- Laura Camila Ramírez Torres
@@ -89,13 +93,13 @@ SELECT @id_cliente_3, 'Frecuente', 'Calle 30 # 8-21, Barrio San Mateo, Soacha, C
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_3);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Laura Camila', 'Ramírez Torres', 'laura.ramirez@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000006', 'Activo',
-    @rol_cliente, @id_cliente_3, NULL, NULL
+    @rol_cliente, @id_cliente_3, NULL, NULL, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365267/bdab1047-0df1-46bc-942c-334f72cc42ec.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'laura.ramirez@example.com');
 
 -- Andrés Felipe Rojas Pardo
@@ -108,13 +112,13 @@ SELECT @id_cliente_4, 'Ocasional', 'Carrera 9 # 22-15, Barrio Compartir, Soacha,
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_4);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Andrés Felipe', 'Rojas Pardo', 'andres.rojas@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000007', 'Activo',
-    @rol_cliente, @id_cliente_4, NULL, NULL
+    @rol_cliente, @id_cliente_4, NULL, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'andres.rojas@example.com');
 
 -- Diana Marcela Cárdenas Gil
@@ -127,13 +131,13 @@ SELECT @id_cliente_5, 'Frecuente', 'Calle 15 # 5-40, Barrio León XIII, Soacha, 
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_5);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Diana Marcela', 'Cárdenas Gil', 'diana.cardenas@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000008', 'Activo',
-    @rol_cliente, @id_cliente_5, NULL, NULL
+    @rol_cliente, @id_cliente_5, NULL, NULL, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365476/01068517-4dec-400f-bb96-b778d7ae1ae2.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'diana.cardenas@example.com');
 
 -- Julián David Moreno Ortiz
@@ -146,13 +150,13 @@ SELECT @id_cliente_6, 'Nuevo', 'Transversal 3 # 18-60, Ciudad Verde, Soacha, Cun
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_6);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Julián David', 'Moreno Ortiz', 'julian.moreno@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000009', 'Activo',
-    @rol_cliente, @id_cliente_6, NULL, NULL
+    @rol_cliente, @id_cliente_6, NULL, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'julian.moreno@example.com');
 
 -- Sofía Alejandra Herrera Beltrán
@@ -165,13 +169,13 @@ SELECT @id_cliente_7, 'Ocasional', 'Carrera 4 # 31-12, Barrio San Humberto, Soac
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_7);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Sofía Alejandra', 'Herrera Beltrán', 'sofia.herrera@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000010', 'Activo',
-    @rol_cliente, @id_cliente_7, NULL, NULL
+    @rol_cliente, @id_cliente_7, NULL, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'sofia.herrera@example.com');
 
 -- Camilo Andrés Vargas Peña
@@ -184,13 +188,13 @@ SELECT @id_cliente_8, 'Frecuente', 'Calle 25 # 10-33, Barrio La Despensa, Soacha
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_8);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Camilo Andrés', 'Vargas Peña', 'camilo.vargas@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000011', 'Activo',
-    @rol_cliente, @id_cliente_8, NULL, NULL
+    @rol_cliente, @id_cliente_8, NULL, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'camilo.vargas@example.com');
 
 -- Paola Andrea Suárez Mejía
@@ -203,13 +207,13 @@ SELECT @id_cliente_9, 'Nuevo', 'Carrera 12 # 6-27, Barrio Terreros, Soacha, Cund
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_9);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Paola Andrea', 'Suárez Mejía', 'paola.suarez@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000012', 'Activo',
-    @rol_cliente, @id_cliente_9, NULL, NULL
+    @rol_cliente, @id_cliente_9, NULL, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'paola.suarez@example.com');
 
 -- Hernán Darío López Quintero
@@ -222,13 +226,13 @@ SELECT @id_cliente_10, 'Ocasional', 'Calle 8 # 14-48, Barrio Quintanares, Soacha
 WHERE NOT EXISTS (SELECT 1 FROM clientes WHERE idCliente = @id_cliente_10);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Hernán Darío', 'López Quintero', 'hernan.lopez@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000013', 'Inactivo',
-    @rol_cliente, @id_cliente_10, NULL, NULL
+    @rol_cliente, @id_cliente_10, NULL, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'hernan.lopez@example.com');
 
 -- ============================================================
@@ -245,13 +249,13 @@ SELECT @id_panadero_1, 'En Turno'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_1);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Jeison Alejandro', 'Díaz Acosta', 'diazacostajeison@gmail.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000003', 'Activo',
-    @rol_panadero, NULL, @id_panadero_1, NULL
+    @rol_panadero, NULL, @id_panadero_1, NULL, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365713/3841b8a2-49ea-4ba0-ae4a-a2111023336b.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'diazacostajeison@gmail.com');
 
 -- Carlos Eduardo Pinzón Roa
@@ -264,13 +268,13 @@ SELECT @id_panadero_2, 'En Turno'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_2);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Carlos Eduardo', 'Pinzón Roa', 'carlos.pinzon@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000014', 'Activo',
-    @rol_panadero, NULL, @id_panadero_2, NULL
+    @rol_panadero, NULL, @id_panadero_2, NULL, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796364875/dcf4ebc9-054f-45f0-bd32-999cecc3ef17.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'carlos.pinzon@example.com');
 
 -- María Fernanda Gómez Lara
@@ -283,13 +287,13 @@ SELECT @id_panadero_3, 'En Turno'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_3);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'María Fernanda', 'Gómez Lara', 'maria.gomez@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000015', 'Activo',
-    @rol_panadero, NULL, @id_panadero_3, NULL
+    @rol_panadero, NULL, @id_panadero_3, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'maria.gomez@example.com');
 
 -- Luis Alberto Duarte Silva
@@ -302,13 +306,13 @@ SELECT @id_panadero_4, 'En Turno'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_4);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Luis Alberto', 'Duarte Silva', 'luis.duarte@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000016', 'Activo',
-    @rol_panadero, NULL, @id_panadero_4, NULL
+    @rol_panadero, NULL, @id_panadero_4, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'luis.duarte@example.com');
 
 -- Yesenia Cortés Ruiz
@@ -321,13 +325,13 @@ SELECT @id_panadero_5, 'Descanso'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_5);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Yesenia', 'Cortés Ruiz', 'yesenia.cortes@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000017', 'Activo',
-    @rol_panadero, NULL, @id_panadero_5, NULL
+    @rol_panadero, NULL, @id_panadero_5, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'yesenia.cortes@example.com');
 
 -- Wilson Armando Barrera Niño
@@ -340,13 +344,13 @@ SELECT @id_panadero_6, 'En Turno'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_6);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Wilson Armando', 'Barrera Niño', 'wilson.barrera@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000018', 'Activo',
-    @rol_panadero, NULL, @id_panadero_6, NULL
+    @rol_panadero, NULL, @id_panadero_6, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'wilson.barrera@example.com');
 
 -- Gloria Patricia Salamanca Díaz
@@ -359,13 +363,13 @@ SELECT @id_panadero_7, 'Descanso'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_7);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Gloria Patricia', 'Salamanca Díaz', 'gloria.salamanca@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000019', 'Activo',
-    @rol_panadero, NULL, @id_panadero_7, NULL
+    @rol_panadero, NULL, @id_panadero_7, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'gloria.salamanca@example.com');
 
 -- Edwin Mauricio Acevedo Prieto
@@ -378,13 +382,13 @@ SELECT @id_panadero_8, 'En Turno'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_8);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Edwin Mauricio', 'Acevedo Prieto', 'edwin.acevedo@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000020', 'Activo',
-    @rol_panadero, NULL, @id_panadero_8, NULL
+    @rol_panadero, NULL, @id_panadero_8, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'edwin.acevedo@example.com');
 
 -- Nancy Yaneth Lozano Bernal
@@ -397,13 +401,13 @@ SELECT @id_panadero_9, 'Descanso'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_9);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Nancy Yaneth', 'Lozano Bernal', 'nancy.lozano@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000021', 'Activo',
-    @rol_panadero, NULL, @id_panadero_9, NULL
+    @rol_panadero, NULL, @id_panadero_9, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'nancy.lozano@example.com');
 
 -- Óscar Iván Medina Cruz
@@ -416,13 +420,13 @@ SELECT @id_panadero_10, 'Inactivo'
 WHERE NOT EXISTS (SELECT 1 FROM panaderos WHERE idPanadero = @id_panadero_10);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Óscar Iván', 'Medina Cruz', 'oscar.medina@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000022', 'Inactivo',
-    @rol_panadero, NULL, @id_panadero_10, NULL
+    @rol_panadero, NULL, @id_panadero_10, NULL, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'oscar.medina@example.com');
 
 -- ============================================================
@@ -439,13 +443,13 @@ SELECT @id_domiciliario_1, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_1);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Brayan Sneyder', 'Devia Muñoz', 'sneydermunos0@gmail.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000002', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_1
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_1, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365776/9b335f1d-f829-4256-8cb9-989f6bd5decb.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'sneydermunos0@gmail.com');
 
 -- Jhon Fredy Aguirre Mora
@@ -458,13 +462,13 @@ SELECT @id_domiciliario_2, 'Ocupado'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_2);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Jhon Fredy', 'Aguirre Mora', 'jhon.aguirre@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000023', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_2
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_2, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796364778/344bc588-67ba-4597-a5d4-80b29d3248e3.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'jhon.aguirre@example.com');
 
 -- Nicolás Ferreira Cano
@@ -477,13 +481,13 @@ SELECT @id_domiciliario_3, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_3);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Nicolás', 'Ferreira Cano', 'nicolas.ferreira@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000024', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_3
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_3, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'nicolas.ferreira@example.com');
 
 -- Daniel Santiago Poveda Rey
@@ -496,13 +500,13 @@ SELECT @id_domiciliario_4, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_4);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Daniel Santiago', 'Poveda Rey', 'daniel.poveda@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000025', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_4
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_4, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'daniel.poveda@example.com');
 
 -- Cristian Camilo Ariza Peña
@@ -515,13 +519,13 @@ SELECT @id_domiciliario_5, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_5);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Cristian Camilo', 'Ariza Peña', 'cristian.ariza@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000026', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_5
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_5, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'cristian.ariza@example.com');
 
 -- Sebastián Quevedo Lugo
@@ -534,13 +538,13 @@ SELECT @id_domiciliario_6, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_6);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Sebastián', 'Quevedo Lugo', 'sebastian.quevedo@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000027', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_6
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_6, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'sebastian.quevedo@example.com');
 
 -- Fabián Andrés Orjuela Páez
@@ -553,13 +557,13 @@ SELECT @id_domiciliario_7, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_7);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Fabián Andrés', 'Orjuela Páez', 'fabian.orjuela@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000028', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_7
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_7, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'fabian.orjuela@example.com');
 
 -- Mateo Ladino Vega
@@ -572,13 +576,13 @@ SELECT @id_domiciliario_8, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_8);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Mateo', 'Ladino Vega', 'mateo.ladino@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000029', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_8
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_8, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'mateo.ladino@example.com');
 
 -- Esteban Cifuentes Mora
@@ -591,13 +595,13 @@ SELECT @id_domiciliario_9, 'Libre'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_9);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Esteban', 'Cifuentes Mora', 'esteban.cifuentes@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000030', 'Activo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_9
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_9, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'esteban.cifuentes@example.com');
 
 -- Ricardo Beltrán Soto
@@ -610,13 +614,13 @@ SELECT @id_domiciliario_10, 'Inactivo'
 WHERE NOT EXISTS (SELECT 1 FROM domiciliarios WHERE idDomiciliario = @id_domiciliario_10);
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Ricardo', 'Beltrán Soto', 'ricardo.beltran@example.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000031', 'Inactivo',
-    @rol_domiciliario, NULL, NULL, @id_domiciliario_10
+    @rol_domiciliario, NULL, NULL, @id_domiciliario_10, NULL
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'ricardo.beltran@example.com');
 
 -- ============================================================
@@ -625,13 +629,13 @@ WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'ricardo.beltran@example
 
 INSERT INTO usuarios (
     nombre, apellido, correo, contrasena, telefono, estado,
-    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario
+    Rol_idRol, cliente_idCliente, panadero_idPanadero, domiciliario_idDomiciliario, fotoPerfilUrl
 )
 SELECT
     'Brandon Duvan', 'Guevara Rodriguez', 'brandonduv007@gmail.com',
     '$argon2id$v=19$m=65536,t=3,p=4$2Jg4yoYoSxG/XBwmyiNSaQ$b3wOE4FhvfPEU0OtWCVpMDhFSTaKJlrKJdcUMxhjYew',
     '3000000004', 'Activo',
-    @rol_administrador, NULL, NULL, NULL
+    @rol_administrador, NULL, NULL, NULL, 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365603/92466506-962e-478e-a21b-4dc713d987cf.png'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE correo = 'brandonduv007@gmail.com');
 
 -- ============================================================
@@ -1339,133 +1343,204 @@ WHERE (u.correo, pe.fechaHoraCreacion) IN (
 GROUP BY pe.idPedido, pe.fechaHoraCreacion;
 
 -- ============================================================
--- 11. RUTAS DE ENTREGA (1 ruta por pedido asignado a domiciliario)
--- Esquema actual: (idRutasEntrega, urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
--- pedido_idPedido es NOT NULL y UNIQUE, por lo que se inserta 1 ruta por pedido.
+-- 10.1 FOTOS DE PERFIL PARA USUARIOS QUE YA EXISTÍAN
+-- (el INSERT de usuarios no los toca si el correo ya está registrado)
 -- ============================================================
 
--- 1. Pedido Martin Cruz Muñoz (2026-11-24 08:00:00) -> Brayan Sneyder Devia Muñoz
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+13+%23+4-50%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'mcrmunoz25@gmail.com'
-  AND pe.fechaHoraCreacion = '2026-11-24 08:00:00'
-  AND ud.correo = 'sneydermunos0@gmail.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
-
--- 2. Pedido Kevin Julian Gonzalez Chavez (2026-11-24 09:30:00) -> Brayan Sneyder Devia Muñoz
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+7+%23+12-34%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'julicahvez12@gmail.com'
-  AND pe.fechaHoraCreacion = '2026-11-24 09:30:00'
-  AND ud.correo = 'sneydermunos0@gmail.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
-
--- 3. Pedido Laura Camila Ramírez Torres (2026-11-25 08:00:00) -> Nicolás Ferreira Cano
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'laura.ramirez@example.com'
-  AND pe.fechaHoraCreacion = '2026-11-25 08:00:00'
-  AND ud.correo = 'nicolas.ferreira@example.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
-
--- 4. Pedido Andrés Felipe Rojas Pardo (2026-11-25 10:00:00) -> Nicolás Ferreira Cano
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+9+%23+22-15%2C+Barrio+Compartir%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'andres.rojas@example.com'
-  AND pe.fechaHoraCreacion = '2026-11-25 10:00:00'
-  AND ud.correo = 'nicolas.ferreira@example.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
-
--- 5. Pedido Diana Marcela Cárdenas Gil (2026-11-26 07:45:00) -> Daniel Santiago Poveda Rey
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'diana.cardenas@example.com'
-  AND pe.fechaHoraCreacion = '2026-11-26 07:45:00'
-  AND ud.correo = 'daniel.poveda@example.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
-
--- 6. Pedido Julián David Moreno Ortiz (2026-11-27 09:00:00) -> Daniel Santiago Poveda Rey
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Transversal+3+%23+18-60%2C+Ciudad+Verde%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'julian.moreno@example.com'
-  AND pe.fechaHoraCreacion = '2026-11-27 09:00:00'
-  AND ud.correo = 'daniel.poveda@example.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
-
--- 7. Pedido Sofía Alejandra Herrera Beltrán (2026-12-01 07:30:00) -> Jhon Fredy Aguirre Mora
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+4+%23+31-12%2C+Barrio+San+Humberto%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'sofia.herrera@example.com'
-  AND pe.fechaHoraCreacion = '2026-12-01 07:30:00'
-  AND ud.correo = 'jhon.aguirre@example.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
-
--- 8. Pedido Camilo Andrés Vargas Peña (2026-12-01 08:00:00) -> Cristian Camilo Ariza Peña
-INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
-SELECT
-    'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+25+%23+10-33%2C+Barrio+La+Despensa%2C+Soacha%2C+Cundinamarca&travelmode=bicycling',
-    ud.domiciliario_idDomiciliario,
-    pe.idPedido
-FROM pedidos pe
-INNER JOIN usuarios uc ON uc.cliente_idCliente = pe.cliente_idCliente
-INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomiciliario
-WHERE uc.correo = 'camilo.vargas@example.com'
-  AND pe.fechaHoraCreacion = '2026-12-01 08:00:00'
-  AND ud.correo = 'cristian.ariza@example.com'
-  AND ud.domiciliario_idDomiciliario IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM rutasentrega re WHERE re.pedido_idPedido = pe.idPedido);
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365930/5d9847cb-d721-4325-8257-ea914aff977e.png' WHERE correo = 'mcrmunoz25@gmail.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365776/9b335f1d-f829-4256-8cb9-989f6bd5decb.png' WHERE correo = 'sneydermunos0@gmail.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365713/3841b8a2-49ea-4ba0-ae4a-a2111023336b.png' WHERE correo = 'diazacostajeison@gmail.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365603/92466506-962e-478e-a21b-4dc713d987cf.png' WHERE correo = 'brandonduv007@gmail.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365334/703cb98c-552f-4774-b135-9082d7797c24.png' WHERE correo = 'julicahvez12@gmail.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365267/bdab1047-0df1-46bc-942c-334f72cc42ec.png' WHERE correo = 'laura.ramirez@example.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796365476/01068517-4dec-400f-bb96-b778d7ae1ae2.png' WHERE correo = 'diana.cardenas@example.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796364875/dcf4ebc9-054f-45f0-bd32-999cecc3ef17.png' WHERE correo = 'carlos.pinzon@example.com' AND fotoPerfilUrl IS NULL;
+UPDATE usuarios SET fotoPerfilUrl = 'https://res.cloudinary.com/gwqq7h39/image/upload/v1796364778/344bc588-67ba-4597-a5d4-80b29d3248e3.png' WHERE correo = 'jhon.aguirre@example.com' AND fotoPerfilUrl IS NULL;
 
 -- ============================================================
--- 12. CODIGO_RESTABLECIMIENTO
+-- 11. RUTAS DE ENTREGA (rutasentrega)
+-- Una fila = un pedido asignado a un domiciliario (pedido_idPedido es UNIQUE).
+-- Solo los 8 pedidos con domiciliario tienen ruta; En preparación y
+-- Pendiente aún no han sido asignados.
+-- ============================================================
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+13+%23+4-50%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'mcrmunoz25@gmail.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-11-24 08:00:00'
+WHERE ud.correo = 'sneydermunos0@gmail.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+7+%23+12-34%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'julicahvez12@gmail.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-11-24 09:30:00'
+WHERE ud.correo = 'sneydermunos0@gmail.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+30+%23+8-21%2C+Barrio+San+Mateo%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'laura.ramirez@example.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-11-25 08:00:00'
+WHERE ud.correo = 'nicolas.ferreira@example.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+9+%23+22-15%2C+Barrio+Compartir%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'andres.rojas@example.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-11-25 10:00:00'
+WHERE ud.correo = 'nicolas.ferreira@example.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+15+%23+5-40%2C+Barrio+Le%C3%B3n+XIII%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'diana.cardenas@example.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-11-26 07:45:00'
+WHERE ud.correo = 'daniel.poveda@example.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Transversal+3+%23+18-60%2C+Ciudad+Verde%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'julian.moreno@example.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-11-27 09:00:00'
+WHERE ud.correo = 'daniel.poveda@example.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Carrera+4+%23+31-12%2C+Barrio+San+Humberto%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'sofia.herrera@example.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-12-01 07:30:00'
+WHERE ud.correo = 'jhon.aguirre@example.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+INSERT INTO rutasentrega (urlRutaGoogle, domiciliarios_idDomiciliario, pedido_idPedido)
+SELECT 'https://www.google.com/maps/dir/?api=1&origin=Soacha,+Cundinamarca&destination=Calle+25+%23+10-33%2C+Barrio+La+Despensa%2C+Soacha%2C+Cundinamarca&travelmode=bicycling', d.idDomiciliario, pe.idPedido
+FROM usuarios ud
+INNER JOIN domiciliarios d ON d.idDomiciliario = ud.domiciliario_idDomiciliario
+INNER JOIN usuarios uc ON uc.correo = 'camilo.vargas@example.com'
+INNER JOIN pedidos pe ON pe.cliente_idCliente = uc.cliente_idCliente
+                     AND pe.fechaHoraCreacion = '2026-12-01 08:00:00'
+WHERE ud.correo = 'cristian.ariza@example.com'
+  AND NOT EXISTS (SELECT 1 FROM rutasentrega r WHERE r.pedido_idPedido = pe.idPedido);
+
+-- ============================================================
+-- 12. NOTIFICACIONES (clave es única por usuario)
+-- tipo: pedido | recibo | entrega | stock | sistema
+-- ============================================================
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'pedido-entregado-20261124-0800', 'pedido', 'Tu pedido del 24 de noviembre fue entregado. ¡Buen provecho!', '24 nov, 9:00 a. m.', 0, 0, 1, '2026-11-24 09:00:00'
+FROM usuarios u
+WHERE u.correo = 'mcrmunoz25@gmail.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'pedido-entregado-20261124-0800'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'recibo-disponible-20261124-0930', 'recibo', 'Tu recibo del pedido del 24 de noviembre ya está disponible.', '24 nov, 9:35 a. m.', 0, 0, 1, '2026-11-24 09:35:00'
+FROM usuarios u
+WHERE u.correo = 'julicahvez12@gmail.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'recibo-disponible-20261124-0930'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'pedido-entregado-20261125-0800', 'pedido', 'Tu pedido del 25 de noviembre fue entregado.', '25 nov, 9:10 a. m.', 0, 0, 1, '2026-11-25 09:10:00'
+FROM usuarios u
+WHERE u.correo = 'laura.ramirez@example.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'pedido-entregado-20261125-0800'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'pedido-entregado-20261127-0900', 'pedido', 'Tu pedido del 27 de noviembre fue entregado.', '27 nov, 10:05 a. m.', 1, 0, 1, '2026-11-27 10:05:00'
+FROM usuarios u
+WHERE u.correo = 'julian.moreno@example.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'pedido-entregado-20261127-0900'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'pedido-en-camino-20261201-0730', 'entrega', 'Tu pedido va en camino. El domiciliario llegará pronto.', '1 dic, 7:50 a. m.', 1, 0, 1, '2026-12-01 07:50:00'
+FROM usuarios u
+WHERE u.correo = 'sofia.herrera@example.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'pedido-en-camino-20261201-0730'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'pedido-listo-20261201-0800', 'pedido', 'Tu pedido está listo y será asignado a un domiciliario.', '1 dic, 8:30 a. m.', 1, 0, 1, '2026-12-01 08:30:00'
+FROM usuarios u
+WHERE u.correo = 'camilo.vargas@example.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'pedido-listo-20261201-0800'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'ruta-asignada-20261201-0730', 'entrega', 'Tienes una nueva entrega asignada en Soacha.', '1 dic, 7:40 a. m.', 0, 0, 1, '2026-12-01 07:40:00'
+FROM usuarios u
+WHERE u.correo = 'jhon.aguirre@example.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'ruta-asignada-20261201-0730'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'stock-agotado-mogolla-negra', 'stock', 'Mogolla Negra está agotada. Registra una nueva producción.', '1 dic, 6:00 a. m.', 1, 0, 1, '2026-12-01 06:00:00'
+FROM usuarios u
+WHERE u.correo = 'diazacostajeison@gmail.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'stock-agotado-mogolla-negra'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'stock-bajo-roscon-arequipe', 'stock', 'Roscón de Arequipe está por debajo del stock mínimo.', '1 dic, 6:05 a. m.', 1, 0, 1, '2026-12-01 06:05:00'
+FROM usuarios u
+WHERE u.correo = 'carlos.pinzon@example.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'stock-bajo-roscon-arequipe'
+  );
+
+INSERT INTO notificaciones (usuario_idUsuario, clave, tipo, texto, hora, sinLeer, eliminada, activa, creadaEn)
+SELECT u.idUsuario, 'sistema-bienvenida', 'sistema', 'Bienvenido al panel de administración de Panify.', '24 nov, 7:00 a. m.', 0, 1, 0, '2026-11-24 07:00:00'
+FROM usuarios u
+WHERE u.correo = 'brandonduv007@gmail.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM notificaciones n
+      WHERE n.usuario_idUsuario = u.idUsuario AND n.clave = 'sistema-bienvenida'
+  );
+
+-- ============================================================
+-- 13. CODIGO_RESTABLECIMIENTO
 -- codigo_hash = SHA-256 (hex, 64 caracteres) de un código de 6 dígitos.
 -- vence_en = creado_en + 15 minutos.
 -- ============================================================
@@ -1561,7 +1636,7 @@ WHERE u.correo = 'nicolas.ferreira@example.com'
   );
 
 -- ============================================================
--- 13. REVOKED_TOKENS (jti = UUID de 36 caracteres)
+-- 14. REVOKED_TOKENS (jti = UUID de 36 caracteres)
 -- ============================================================
 
 INSERT INTO revoked_tokens (jti, expires_at)
@@ -1612,6 +1687,7 @@ COMMIT;
 -- 14. VALIDACIÓN FINAL
 -- ============================================================
 
+-- Conteo por tabla (usuarios = 30 de perfiles + 1 administrador, más los que ya existieran)
 SELECT 'roles' AS tabla, COUNT(*) AS total FROM roles
 UNION ALL SELECT 'usuarios', COUNT(*) FROM usuarios
 UNION ALL SELECT 'clientes', COUNT(*) FROM clientes
@@ -1624,15 +1700,18 @@ UNION ALL SELECT 'pedidos', COUNT(*) FROM pedidos
 UNION ALL SELECT 'detalles_pedidos', COUNT(*) FROM detalles_pedidos
 UNION ALL SELECT 'recibos', COUNT(*) FROM recibos
 UNION ALL SELECT 'rutasentrega', COUNT(*) FROM rutasentrega
+UNION ALL SELECT 'notificaciones', COUNT(*) FROM notificaciones
 UNION ALL SELECT 'codigo_restablecimiento', COUNT(*) FROM codigo_restablecimiento
 UNION ALL SELECT 'revoked_tokens', COUNT(*) FROM revoked_tokens;
 
+-- Usuarios con su rol y perfil
 SELECT u.idUsuario, u.nombre, u.apellido, u.correo, r.nombre AS rol, u.estado,
        u.cliente_idCliente, u.panadero_idPanadero, u.domiciliario_idDomiciliario
 FROM usuarios u
 INNER JOIN roles r ON r.idRol = u.Rol_idRol
 ORDER BY u.idUsuario;
 
+-- Productos con inventario y alerta de stock
 SELECT p.idProducto, p.nombre, p.precio, p.estado, p.categoria,
        i.stockMinimo, i.stockActual,
        CASE WHEN i.stockActual = 0 THEN 'AGOTADO'
@@ -1642,6 +1721,7 @@ FROM productos p
 INNER JOIN inventarios i ON i.producto_idProducto = p.idProducto
 ORDER BY p.idProducto;
 
+-- Pedidos con cliente, domiciliario, recibo y verificación del total
 SELECT pe.idPedido, pe.fechaHoraCreacion, pe.estadoPedido,
        uc.correo AS cliente, ud.correo AS domiciliario,
        r.totalPagar,
@@ -1653,9 +1733,19 @@ LEFT JOIN usuarios ud ON ud.domiciliario_idDomiciliario = pe.domiciliario_idDomi
 LEFT JOIN recibos r ON r.pedido_idPedido = pe.idPedido
 ORDER BY pe.fechaHoraCreacion;
 
+-- Rutas (una por pedido asignado)
 SELECT re.idRutasEntrega, re.pedido_idPedido, pe.estadoPedido,
        ud.correo AS domiciliario, re.urlRutaGoogle
 FROM rutasentrega re
 INNER JOIN pedidos pe ON pe.idPedido = re.pedido_idPedido
 INNER JOIN usuarios ud ON ud.domiciliario_idDomiciliario = re.domiciliarios_idDomiciliario
 ORDER BY re.idRutasEntrega;
+
+-- Notificaciones por usuario
+SELECT n.idNotificacion, u.correo, n.tipo, n.clave, n.sinLeer, n.eliminada, n.activa, n.creadaEn
+FROM notificaciones n
+INNER JOIN usuarios u ON u.idUsuario = n.usuario_idUsuario
+ORDER BY n.idNotificacion;
+
+-- Usuarios con foto de perfil
+SELECT correo, fotoPerfilUrl FROM usuarios WHERE fotoPerfilUrl IS NOT NULL ORDER BY idUsuario;
